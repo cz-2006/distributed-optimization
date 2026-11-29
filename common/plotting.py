@@ -1,4 +1,4 @@
-"""Readable vector pilot reports: one process count per page, no smoothing."""
+"""试跑矢量图：按进程数分页比较两方法，保留原始波动，不做平滑。"""
 from pathlib import Path
 
 import matplotlib
@@ -18,6 +18,7 @@ LABELS = {"ista": "ISTA", "fista": "FISTA", "full": "Full pricing", "partial": "
 
 
 def plot_results(output, records, previews=False):
+    """读取试跑记录输出多页 PDF；PNG 仅用于本地排版检查。"""
     output = Path(output)
     with plt.rc_context({"pdf.fonttype": 42, "font.family": "DejaVu Sans",
                          "font.size": 12, "axes.labelsize": 12, "axes.titlesize": 12,
@@ -37,12 +38,14 @@ def plot_results(output, records, previews=False):
                     selected = [r for r in runs if r["processes"] == processes]
                     figure, axes = plt.subplots(1, 2, figsize=(12.5, 5.7), sharey=True)
                     figure.subplots_adjust(left=0.09, right=0.98, bottom=0.23, top=0.78, wspace=0.20)
+                    # 对数轴不能表示零；只在绘图副本中设下限，原始结果不变。
                     floor = tolerance / 10
                     values = np.concatenate([[row[metric] for row in run["history"]] for run in selected])
                     displayed = np.maximum(values, floor)
                     lower, upper = float(displayed.min()) / 1.5, float(displayed.max()) * 1.5
                     upper = max(upper, lower * 3)
                     handles = []
+                    # 每页固定一个 P，仅保留两条方法曲线，以颜色、线型和标记共同区分。
                     for method, style in zip(methods, STYLES):
                         for run in [r for r in selected if r["method"] == method]:
                             history = run["history"]
@@ -75,6 +78,7 @@ def plot_results(output, records, previews=False):
                     figure.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.92),
                                   ncol=2, frameon=False, columnspacing=3)
                     target_note = f"Target: {tolerance:.0e}"
+                    # 尚未接近目标时，不用遥远的目标线压缩实际变化范围。
                     if tolerance < lower:
                         target_note += " (below displayed range)"
                     elif tolerance <= upper:
@@ -90,7 +94,7 @@ def plot_results(output, records, previews=False):
                     if previews:
                         figure.savefig(output / f"{topic}_pilot_P{processes}.preview.png", dpi=120)
                     plt.close(figure)
-                # A separate page prevents stopping-time markers crowding convergence curves.
+                # 时间汇总单独成页，避免与收敛曲线挤在同一小面板。
                 figure, axis = plt.subplots(figsize=(8.5, 5.6))
                 figure.subplots_adjust(left=0.13, right=0.97, bottom=0.24, top=0.80)
                 all_missed = all(r["time_to_target_seconds"] is None for r in runs)
@@ -99,6 +103,7 @@ def plot_results(output, records, previews=False):
                     for run in [r for r in runs if r["method"] == method]:
                         position = positions[process_counts.index(run["processes"])] + (index - 0.5) * 0.34
                         missed = run["time_to_target_seconds"] is None
+                        # 未达标只能画停止时间，用斜线填充明确区分，不能替代达标时间。
                         seconds = run["solve_seconds"] if missed else run["time_to_target_seconds"]
                         axis.bar(position, seconds, width=0.31, color=style["color"],
                                  edgecolor="white", hatch="///" if missed else None)

@@ -1,0 +1,25 @@
+{
+  "data_seed": 7,
+  "order_seed": 19,
+  "processes": [1, 2, 4],
+  "repetitions": 3,
+  "wall_budget_seconds": 1200,
+  "lasso": {
+    "cases": {"small": [5000, 500], "medium": [20000, 1000]},
+    "rho": 0.8,
+    "max_seconds": 30,
+    "max_iterations": 3000,
+    "tolerance": 0.00001,
+    "check_every": 5,
+    "initial_L": 1.0
+  },
+  "simplex": {
+    "cases": {"small": [50, 1000], "medium": [100, 5000]},
+    "entries_per_column": 5,
+    "blocks": 4,
+    "max_seconds": 20,
+    "max_pivots": 6000,
+    "tolerance": 0.0000001,
+    "check_every": 10
+  }
+}

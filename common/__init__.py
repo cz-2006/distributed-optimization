@@ -1,1 +1,1 @@
-"""Shared instrumentation for the two course projects."""
+"""两个选题共用的进程通信、计量、统计和绘图工具。"""

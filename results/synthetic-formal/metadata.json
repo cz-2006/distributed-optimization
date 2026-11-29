@@ -1,0 +1,637 @@
+{
+  "phase": "repeated_synthetic",
+  "config": {
+    "data_seed": 7,
+    "order_seed": 19,
+    "processes": [
+      1,
+      2,
+      4
+    ],
+    "repetitions": 3,
+    "wall_budget_seconds": 1200,
+    "lasso": {
+      "cases": {
+        "small": [
+          5000,
+          500
+        ],
+        "medium": [
+          20000,
+          1000
+        ]
+      },
+      "rho": 0.8,
+      "max_seconds": 30,
+      "max_iterations": 3000,
+      "tolerance": 1e-05,
+      "check_every": 5,
+      "initial_L": 1.0
+    },
+    "simplex": {
+      "cases": {
+        "small": [
+          50,
+          1000
+        ],
+        "medium": [
+          100,
+          5000
+        ]
+      },
+      "entries_per_column": 5,
+      "blocks": 4,
+      "max_seconds": 20,
+      "max_pivots": 6000,
+      "tolerance": 1e-07,
+      "check_every": 10
+    }
+  },
+  "schedule": [
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "ista",
+      "processes": 4,
+      "repetition": 1
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "ista",
+      "processes": 2,
+      "repetition": 1
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "fista",
+      "processes": 1,
+      "repetition": 1
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "ista",
+      "processes": 1,
+      "repetition": 1
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "fista",
+      "processes": 4,
+      "repetition": 1
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "fista",
+      "processes": 2,
+      "repetition": 1
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "fista",
+      "processes": 4,
+      "repetition": 2
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "fista",
+      "processes": 1,
+      "repetition": 2
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "ista",
+      "processes": 4,
+      "repetition": 2
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "ista",
+      "processes": 1,
+      "repetition": 2
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "fista",
+      "processes": 2,
+      "repetition": 2
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "ista",
+      "processes": 2,
+      "repetition": 2
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "fista",
+      "processes": 2,
+      "repetition": 3
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "ista",
+      "processes": 4,
+      "repetition": 3
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "fista",
+      "processes": 1,
+      "repetition": 3
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "ista",
+      "processes": 1,
+      "repetition": 3
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "fista",
+      "processes": 4,
+      "repetition": 3
+    },
+    {
+      "topic": "1f",
+      "case": "small",
+      "method": "ista",
+      "processes": 2,
+      "repetition": 3
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "fista",
+      "processes": 1,
+      "repetition": 1
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "ista",
+      "processes": 4,
+      "repetition": 1
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "ista",
+      "processes": 1,
+      "repetition": 1
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "fista",
+      "processes": 2,
+      "repetition": 1
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "fista",
+      "processes": 4,
+      "repetition": 1
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "ista",
+      "processes": 2,
+      "repetition": 1
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "ista",
+      "processes": 2,
+      "repetition": 2
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "ista",
+      "processes": 1,
+      "repetition": 2
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "fista",
+      "processes": 2,
+      "repetition": 2
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "fista",
+      "processes": 1,
+      "repetition": 2
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "ista",
+      "processes": 4,
+      "repetition": 2
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "fista",
+      "processes": 4,
+      "repetition": 2
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "ista",
+      "processes": 2,
+      "repetition": 3
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "ista",
+      "processes": 1,
+      "repetition": 3
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "ista",
+      "processes": 4,
+      "repetition": 3
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "fista",
+      "processes": 2,
+      "repetition": 3
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "fista",
+      "processes": 4,
+      "repetition": 3
+    },
+    {
+      "topic": "1f",
+      "case": "medium",
+      "method": "fista",
+      "processes": 1,
+      "repetition": 3
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "full",
+      "processes": 2,
+      "repetition": 1
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "full",
+      "processes": 1,
+      "repetition": 1
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "full",
+      "processes": 4,
+      "repetition": 1
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "partial",
+      "processes": 2,
+      "repetition": 1
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "partial",
+      "processes": 1,
+      "repetition": 1
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "partial",
+      "processes": 4,
+      "repetition": 1
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "partial",
+      "processes": 4,
+      "repetition": 2
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "full",
+      "processes": 4,
+      "repetition": 2
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "partial",
+      "processes": 1,
+      "repetition": 2
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "full",
+      "processes": 1,
+      "repetition": 2
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "full",
+      "processes": 2,
+      "repetition": 2
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "partial",
+      "processes": 2,
+      "repetition": 2
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "partial",
+      "processes": 4,
+      "repetition": 3
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "full",
+      "processes": 2,
+      "repetition": 3
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "full",
+      "processes": 1,
+      "repetition": 3
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "partial",
+      "processes": 1,
+      "repetition": 3
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "full",
+      "processes": 4,
+      "repetition": 3
+    },
+    {
+      "topic": "2d",
+      "case": "small",
+      "method": "partial",
+      "processes": 2,
+      "repetition": 3
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "full",
+      "processes": 4,
+      "repetition": 1
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "full",
+      "processes": 2,
+      "repetition": 1
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "full",
+      "processes": 1,
+      "repetition": 1
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "partial",
+      "processes": 1,
+      "repetition": 1
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "partial",
+      "processes": 2,
+      "repetition": 1
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "partial",
+      "processes": 4,
+      "repetition": 1
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "full",
+      "processes": 1,
+      "repetition": 2
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "full",
+      "processes": 4,
+      "repetition": 2
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "partial",
+      "processes": 4,
+      "repetition": 2
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "partial",
+      "processes": 1,
+      "repetition": 2
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "full",
+      "processes": 2,
+      "repetition": 2
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "partial",
+      "processes": 2,
+      "repetition": 2
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "partial",
+      "processes": 1,
+      "repetition": 3
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "partial",
+      "processes": 2,
+      "repetition": 3
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "partial",
+      "processes": 4,
+      "repetition": 3
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "full",
+      "processes": 4,
+      "repetition": 3
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "full",
+      "processes": 2,
+      "repetition": 3
+    },
+    {
+      "topic": "2d",
+      "case": "medium",
+      "method": "full",
+      "processes": 1,
+      "repetition": 3
+    }
+  ],
+  "source_sha256": {
+    "run_experiments.py": "66cdadd7afc2c993d93148b2a69bcfba8de022f09e86e543b9e430480433d6a7",
+    "common/parallel.py": "79d097c343e1a8406327ae0895bf489c55a2e7dcd4369b67a8ffb5ba43026bb1",
+    "common/statistics.py": "424d5bb43fa748a9bdea1d7c3674b9cd36d7335f459a4331b78f8b65ba688843",
+    "proximal-gradient/lasso.py": "44d44bf9cf15a62b4bd6a51324febc91bc59308ec408991b9aa4e480bb9391a1",
+    "linear-programming-simplex-methods/revised_simplex.py": "d775fdf55ace6481050a8f761ee308373736358053da231abd10b1add720f060"
+  },
+  "python": "3.10.19",
+  "numpy": "1.26.4",
+  "scipy": "1.15.3",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "created_local": "2026-11-29 12:53:19 +0800",
+  "instances": {
+    "1f-small": {
+      "n": 5000,
+      "d": 500,
+      "lambda": 0.11347718268660169,
+      "matrix_bytes": 20000000,
+      "preparation_reference_seconds": 0.0575988000491634
+    },
+    "1f-medium": {
+      "n": 20000,
+      "d": 1000,
+      "lambda": 0.11907251510552619,
+      "matrix_bytes": 160000000,
+      "preparation_reference_seconds": 0.44071330002043396
+    },
+    "2d-small": {
+      "m": 50,
+      "n_decisions": 1000,
+      "n_standard": 1050,
+      "nnz": 5050,
+      "reference_objective": -219.78166147623446,
+      "preparation_reference_seconds": 0.04982469999231398
+    },
+    "2d-medium": {
+      "m": 100,
+      "n_decisions": 5000,
+      "n_standard": 5100,
+      "nnz": 25100,
+      "reference_objective": -1119.0280316856374,
+      "preparation_reference_seconds": 0.15983890008646995
+    }
+  },
+  "sessions": [
+    {
+      "started_local": "2026-11-29 12:53:19 +0800",
+      "new_runs": 72,
+      "elapsed_seconds_before_analysis": 479.76619870006107
+    }
+  ],
+  "notes": [
+    "P compute workers plus coordinator; spawn; one BLAS thread per process",
+    "Sequential runs, without concurrent correctness tests",
+    "Numeric payload excludes initial shards and transport framing",
+    "RSS is sampled sum, not peak physical memory",
+    "Timing includes monitoring; final external verification is excluded",
+    "End-to-end target includes shard preparation/startup, excludes common data generation",
+    "Three repeats estimate timing variability on fixed instances, not data variability"
+  ],
+  "threadpools": [
+    {
+      "user_api": "blas",
+      "internal_api": "mkl",
+      "num_threads": 1,
+      "prefix": "mkl_rt",
+      "filepath": "D:\\anaconda3\\Library\\bin\\mkl_rt.2.dll",
+      "version": "2025.0-Product",
+      "threading_layer": "intel"
+    },
+    {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libiomp",
+      "filepath": "D:\\anaconda3\\Library\\bin\\libiomp5md.dll",
+      "version": null
+    }
+  ],
+  "completed_runs": 72,
+  "complete": true
+}

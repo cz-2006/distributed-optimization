@@ -4,6 +4,8 @@ Course project on distributed optimization algorithms.
 
 Project requirements, decisions, progress, and pending questions are maintained in [项目记录](PROJECT_LOG.md).
 
+Math in the algorithm documents uses `$...$` for inline formulas and `$$...$$` for display formulas, compatible with VS Code's built-in Markdown preview. Keep `markdown.math.enabled` enabled (the default). Algorithm pseudocode follows the course example with explicit inputs/outputs, numbered steps and aligned math; actual program snippets use code blocks.
+
 ## Topics
 
 - `proximal-gradient/`: distributed proximal-gradient methods for sparse optimization, with FISTA as the accelerated comparison.
@@ -13,7 +15,22 @@ Each topic contains its algorithm description, implementation, reproducible expe
 
 ## Status
 
-First-stage implementations and bounded synthetic pilots are complete. Formal large experiments require explicit user approval before running. Public RCV1/Netlib integration remains a later stage.
+The project uses synthetic Lasso and resource-allocation LP instances; public benchmark integration has been cancelled. All 72 small/medium repeated runs reached their targets and passed verification. The configuration is in [experiments/synthetic.json](experiments/synthetic.json). Formal large experiments require explicit user approval before running.
+
+## Repeated synthetic experiments
+
+The two sizes per topic, two methods, P=1/2/4 and three timing repeats give 72 runs. All comparisons use fixed instances and initializations. Methods and process counts are interleaved within each repetition, with serial experiment execution and one BLAS thread per process.
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+python -m pytest tests -q -p no:cacheprovider
+python run_experiments.py
+python analyze_experiments.py --previews
+```
+
+Finish correctness tests before starting timings. The experiment runner preserves existing output; `--resume` skips saved runs only when config and solver/instrumentation source hashes match. It excludes the large sizes. Analysis only reads saved runs and does not solve again.
+
+Results: [experiment report](results/synthetic-formal/report.md), [summary CSV](results/synthetic-formal/summary.csv), [1f vector PDF](results/synthetic-formal/1f_results.pdf), [2d vector PDF](results/synthetic-formal/2d_results.pdf). The report separates solve time from initialization and distinguishes timing repeats from independent data instances. Each curve is an actual run at the median observed target time; error bars show the min–max range of three repeats.
 
 ## Run the current stage
 

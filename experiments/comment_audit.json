@@ -1,0 +1,76 @@
+{
+  "scope": "为全部 Python 源文件补充中文注释与 docstring；不更改可执行语句",
+  "normalization": "Python AST：移除模块、类和函数 docstring，忽略源码位置",
+  "python_file_count": 13,
+  "executable_ast_unchanged": true,
+  "result_artifact_count": 186,
+  "result_artifacts_unchanged": true,
+  "historical_experiment_source_hashes_match_before_comments": true,
+  "files": {
+    "analyze_experiments.py": {
+      "before_sha256": "35df5cbf240640cccdf9f8d9a39359fb2624dad3d1eb46b068323cb0b881f159",
+      "after_sha256": "9867881221d2e84e41100a189a00b3920b15df8ed8ed1cd484be00a09d171667",
+      "executable_ast_sha256": "5c6d5d5bbf59ce6bf4d4d666613f75f95fe8fa52c839f229f13aebaa923427c0"
+    },
+    "common/__init__.py": {
+      "before_sha256": "4e5e86666fa6b58cf0c5149108075bcd59b39afb0aac63fa7bbe198d3d5e07e5",
+      "after_sha256": "2ef0e1c65ace405c7fe5e11536341ffcaa63c6f6c48c4f6615d69d96ecb90ead",
+      "executable_ast_sha256": "3543b4693a36a1098850b8bc928887694ed59a6deb7d3dfd0339de01f55a77b6"
+    },
+    "common/load.py": {
+      "before_sha256": "7fa444a4c4df55fbcf4cd7925b44c27cb4bf056ffc5c26c7fe1c16af87704f97",
+      "after_sha256": "143b5cdc9d4725bdd1ba8f3e0a3a756974a8011bad673c2a160d236e9216e821",
+      "executable_ast_sha256": "c6fa739aae75e0148270cbd0b8f03ad1147d0903709d6e90729284f5cc391527"
+    },
+    "common/parallel.py": {
+      "before_sha256": "79d097c343e1a8406327ae0895bf489c55a2e7dcd4369b67a8ffb5ba43026bb1",
+      "after_sha256": "655ae56b48beb3514aed08727a3336220124769764024ebe659bc8d3bd3b7650",
+      "executable_ast_sha256": "a8e2ebc382411f1356c62e54e0be4a8cb025381fe5b72eb595fe0701a95b8058"
+    },
+    "common/plotting.py": {
+      "before_sha256": "2e6ac773a9589c729b78090b354c69f74d859d364bdcf09cb47a15d49be495ea",
+      "after_sha256": "684b3c38f8f6668f0b38409d984000bc0f527997297864c472fa304c507c91f0",
+      "executable_ast_sha256": "e694cadf304107fba85de8c7dff0bee84f3e975b6e6851f733d2850cb231a79c"
+    },
+    "common/statistics.py": {
+      "before_sha256": "424d5bb43fa748a9bdea1d7c3674b9cd36d7335f459a4331b78f8b65ba688843",
+      "after_sha256": "ccf0bdf7a6cbf9d36fd4cba8cce5f56f2bcdeb5f8c44c8e5c7a0f765e222d430",
+      "executable_ast_sha256": "6514e12bd1d6389d0ba5386473df44a4e78e3ea0e3f0ceb96f1f22fd41e0bc0a"
+    },
+    "linear-programming-simplex-methods/revised_simplex.py": {
+      "before_sha256": "d775fdf55ace6481050a8f761ee308373736358053da231abd10b1add720f060",
+      "after_sha256": "31fea4ec1b8abf319565c3c7d6018df26bd97a3de914f6c4b224c4079a360e99",
+      "executable_ast_sha256": "8bd3cb125cae8ecc35ca6548f328ef29995c1e7f17724362af1affd111b1c21a"
+    },
+    "proximal-gradient/lasso.py": {
+      "before_sha256": "44d44bf9cf15a62b4bd6a51324febc91bc59308ec408991b9aa4e480bb9391a1",
+      "after_sha256": "a39acc1599d5e8b6b581c35ad2b14702786c9cf8eb85ad229f2c10c1b4535c14",
+      "executable_ast_sha256": "5d87653f7e3f4f255edb8cf21ae071d4df6d3c406e6b46d7b65b90e008cbc1f6"
+    },
+    "replot_pilots.py": {
+      "before_sha256": "e0ca2ab57b8004403ed3e839162b1caa912cb23130ef2bffab876330e0479e94",
+      "after_sha256": "578f65870fe75003cadb023d8a7e80e7d7263cc5adc56632a5acc7f3471a9e88",
+      "executable_ast_sha256": "c707ede5d7b96835f96094636f746073322a34b459c5050c2c71d4732f49da73"
+    },
+    "run_experiments.py": {
+      "before_sha256": "66cdadd7afc2c993d93148b2a69bcfba8de022f09e86e543b9e430480433d6a7",
+      "after_sha256": "50c02d2eb8b6c0257bac3d844fad0fad1996fa612e55824ad970d391b61f14af",
+      "executable_ast_sha256": "da6a64e416f19224296a4f040c6b8030669e4e68c58dffae099bbe4c5a24d2ca"
+    },
+    "run_pilot.py": {
+      "before_sha256": "724fb03e8278a07f05194c93209077e3e619b1496f121102558bf4264282b1fb",
+      "after_sha256": "8bab4d7ed0ce1e8b3aa033a62f968a268dd90ecb3c3b1a5bfd1e2ec2191dc5b2",
+      "executable_ast_sha256": "a419563fbc7fcd68b94c8ccaa603a7bf3f6d510ec4aa1651b7ec57c0298ebb98"
+    },
+    "tests/test_algorithms.py": {
+      "before_sha256": "6d3250342da426d8b616cce08db187cb27b2062d8a286b26c30bf9c2a42f1f18",
+      "after_sha256": "67ed2eed05dbe839c452ae3458ba1ef021ef7e6ad19bd3c693b025ea8c877e4e",
+      "executable_ast_sha256": "7e1083e1e36cfeeed6b687b2e97e05ddeb009b8339b61ff4044ac61dc0ed2e5c"
+    },
+    "tests/test_statistics.py": {
+      "before_sha256": "bf9d78d47c177b204fdd33351f89267d5391ce3ca3d996a82752dab752fc8f44",
+      "after_sha256": "ee4e466435684f68f53fe8936221e9d278bc33cf594d01f1e1a42c316cfc8a20",
+      "executable_ast_sha256": "7d9a73efcb16dd4ea59ab60c26f4b203de45111c310441458a64b7d872d6eb3e"
+    }
+  }
+}
