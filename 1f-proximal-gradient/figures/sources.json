@@ -1,0 +1,36 @@
+{
+  "figures": [
+    {
+      "file": "figures/small-convergence.svg",
+      "source_pdf": "../results/synthetic-formal/archive/1f_results-original.pdf",
+      "source_pdf_sha256": "2b94252152d255945f66ee1fb00d5c5c5706c2a94d567858d5275a2c5f6a7ca1",
+      "page_1_based": 2,
+      "svg_sha256": "fee671c33510ad19f87ab703b09decc94945207237259564077c08798b0049c0",
+      "embedded_raster_images": 0
+    },
+    {
+      "file": "figures/small-scaling.svg",
+      "source_pdf": "../results/synthetic-formal/archive/1f_results-original.pdf",
+      "source_pdf_sha256": "2b94252152d255945f66ee1fb00d5c5c5706c2a94d567858d5275a2c5f6a7ca1",
+      "page_1_based": 4,
+      "svg_sha256": "86738d12d13e59b2cedfeaf0be831e41f6554a330143b35febb069b83693d494",
+      "embedded_raster_images": 0
+    },
+    {
+      "file": "figures/medium-convergence.svg",
+      "source_pdf": "../results/synthetic-formal/archive/1f_results-original.pdf",
+      "source_pdf_sha256": "2b94252152d255945f66ee1fb00d5c5c5706c2a94d567858d5275a2c5f6a7ca1",
+      "page_1_based": 6,
+      "svg_sha256": "13698bd9b980bb0d730fc88682e8501abbe8b7ffa6567a696178a46b1847c300",
+      "embedded_raster_images": 0
+    },
+    {
+      "file": "figures/medium-scaling.svg",
+      "source_pdf": "../results/synthetic-formal/archive/1f_results-original.pdf",
+      "source_pdf_sha256": "2b94252152d255945f66ee1fb00d5c5c5706c2a94d567858d5275a2c5f6a7ca1",
+      "page_1_based": 8,
+      "svg_sha256": "7d0029fbf3f302de094af0c454fe3ae56da892046a36ef8f776c917e36b2bd73",
+      "embedded_raster_images": 0
+    }
+  ]
+}

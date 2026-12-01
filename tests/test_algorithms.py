@@ -12,8 +12,8 @@ from scipy.optimize import linprog
 
 from common.load import topic_module
 
-lasso = topic_module("proximal-gradient")
-simplex = topic_module("linear-programming-simplex-methods")
+lasso = topic_module("1f-proximal-gradient")
+simplex = topic_module("2d-linear-programming-simplex-methods")
 
 
 @pytest.mark.parametrize("method", ["ista", "fista"])

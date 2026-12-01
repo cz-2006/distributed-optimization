@@ -1,0 +1,95 @@
+{
+  "operation": "Append separate experimental reports after original algorithm descriptions; rename without changing original bytes",
+  "pdf_extractor": "PyMuPDF 1.28.2",
+  "documents": {
+    "proximal-gradient": {
+      "original_file": "ALGORITHM.md",
+      "report_file": "project_report.md",
+      "original_bytes": 9869,
+      "original_sha256": "41554cd9738c9d77335bd23cde71a09f5005de5e7df05b13111d68dad1d2d0d4",
+      "preserved_prefix_sha256": "41554cd9738c9d77335bd23cde71a09f5005de5e7df05b13111d68dad1d2d0d4",
+      "original_content_preserved": true,
+      "append_sha256": "4f84f97424861357b62fb576255e0f9ce26bea649d80c7a121e21ee8b0fbc19c",
+      "report_sha256": "da537d5dd9e502bc00ce6d10337022a8aaddbe0eeb90e826ecd6d39c847e648e",
+      "figures": [
+        {
+          "file": "figures/small-convergence.svg",
+          "source_pdf": "../results/synthetic-formal/1f_results.pdf",
+          "source_pdf_sha256": "2b94252152d255945f66ee1fb00d5c5c5706c2a94d567858d5275a2c5f6a7ca1",
+          "page_1_based": 2,
+          "svg_sha256": "fee671c33510ad19f87ab703b09decc94945207237259564077c08798b0049c0",
+          "embedded_raster_images": 0
+        },
+        {
+          "file": "figures/small-scaling.svg",
+          "source_pdf": "../results/synthetic-formal/1f_results.pdf",
+          "source_pdf_sha256": "2b94252152d255945f66ee1fb00d5c5c5706c2a94d567858d5275a2c5f6a7ca1",
+          "page_1_based": 4,
+          "svg_sha256": "86738d12d13e59b2cedfeaf0be831e41f6554a330143b35febb069b83693d494",
+          "embedded_raster_images": 0
+        },
+        {
+          "file": "figures/medium-convergence.svg",
+          "source_pdf": "../results/synthetic-formal/1f_results.pdf",
+          "source_pdf_sha256": "2b94252152d255945f66ee1fb00d5c5c5706c2a94d567858d5275a2c5f6a7ca1",
+          "page_1_based": 6,
+          "svg_sha256": "13698bd9b980bb0d730fc88682e8501abbe8b7ffa6567a696178a46b1847c300",
+          "embedded_raster_images": 0
+        },
+        {
+          "file": "figures/medium-scaling.svg",
+          "source_pdf": "../results/synthetic-formal/1f_results.pdf",
+          "source_pdf_sha256": "2b94252152d255945f66ee1fb00d5c5c5706c2a94d567858d5275a2c5f6a7ca1",
+          "page_1_based": 8,
+          "svg_sha256": "7d0029fbf3f302de094af0c454fe3ae56da892046a36ef8f776c917e36b2bd73",
+          "embedded_raster_images": 0
+        }
+      ]
+    },
+    "linear-programming-simplex-methods": {
+      "original_file": "ALGORITHM.md",
+      "report_file": "project_report.md",
+      "original_bytes": 12510,
+      "original_sha256": "30a6f2e25a970457f2bbfc9303afccbf43f1a25eda2c9f2174423579d6e83da9",
+      "preserved_prefix_sha256": "30a6f2e25a970457f2bbfc9303afccbf43f1a25eda2c9f2174423579d6e83da9",
+      "original_content_preserved": true,
+      "append_sha256": "77b0f25f03ebe4d47377ee1fc166ef524417bb03aa81e0da46bde1e28d1baa97",
+      "report_sha256": "8d244fdfa77bdcb6b06714a5a61d6e395211136291604ef97378b1e8d42d2763",
+      "figures": [
+        {
+          "file": "figures/small-convergence.svg",
+          "source_pdf": "../results/synthetic-formal/2d_results.pdf",
+          "source_pdf_sha256": "b2674d87b730ccff2d0acaeb19fbac84f8bef83b7fd049d715f8d26a6cf904ab",
+          "page_1_based": 2,
+          "svg_sha256": "9254baa01851e4526d085b2e494eb419db472c5a956a8287d0786e05d3e7a9a9",
+          "embedded_raster_images": 0
+        },
+        {
+          "file": "figures/small-scaling.svg",
+          "source_pdf": "../results/synthetic-formal/2d_results.pdf",
+          "source_pdf_sha256": "b2674d87b730ccff2d0acaeb19fbac84f8bef83b7fd049d715f8d26a6cf904ab",
+          "page_1_based": 4,
+          "svg_sha256": "e337d1524320fa6ddc49932452c573eedb61e18b7f21299dca12faebe5257630",
+          "embedded_raster_images": 0
+        },
+        {
+          "file": "figures/medium-convergence.svg",
+          "source_pdf": "../results/synthetic-formal/2d_results.pdf",
+          "source_pdf_sha256": "b2674d87b730ccff2d0acaeb19fbac84f8bef83b7fd049d715f8d26a6cf904ab",
+          "page_1_based": 6,
+          "svg_sha256": "8898981837ccb0e3deac818714274dd27bce68f9540af751c9b7a8e6c3d6f4f4",
+          "embedded_raster_images": 0
+        },
+        {
+          "file": "figures/medium-scaling.svg",
+          "source_pdf": "../results/synthetic-formal/2d_results.pdf",
+          "source_pdf_sha256": "b2674d87b730ccff2d0acaeb19fbac84f8bef83b7fd049d715f8d26a6cf904ab",
+          "page_1_based": 8,
+          "svg_sha256": "89b7736a62fcdaf9a1fc05604e21805db37a01f1989032b14bcf990809668320",
+          "embedded_raster_images": 0
+        }
+      ]
+    }
+  },
+  "existing_formal_experiment_artifacts_unchanged": true
+}

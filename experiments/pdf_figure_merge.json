@@ -1,0 +1,123 @@
+{
+  "operation": "Append report figures without rerunning experiments",
+  "outputs": [
+    {
+      "topic": "1f",
+      "target": "results/synthetic-formal/1f_results.pdf",
+      "target_sha256": "a0fa8faa50a7d30e89c39d6d6107c56c0da875edd3ab1893ba66d28273fa39b8",
+      "original": "results/synthetic-formal/archive/1f_results-original.pdf",
+      "original_sha256": "2b94252152d255945f66ee1fb00d5c5c5706c2a94d567858d5275a2c5f6a7ca1",
+      "pages": 13,
+      "original_pages_render_identical": true,
+      "added_pages_render_identical": true,
+      "embedded_raster_images": 0,
+      "inputs_sha256": {
+        "1f-proximal-gradient/figures/small-worker-convergence.svg": "a08582f718d96c65fdb5fb33a80125b58319c56c59bc5563486055254e7ada11",
+        "1f-proximal-gradient/figures/small-worker-convergence.pdf": "08ac740f3f1f97d14b9c4580f07978cd194014a178a5d69cef36ba75bc8fcc61",
+        "1f-proximal-gradient/figures/medium-worker-convergence.svg": "57c0783eeae46421539731b7768c14b7d002299432dd47a8ce4ef1d70ab02a76",
+        "1f-proximal-gradient/figures/medium-worker-convergence.pdf": "53a4884cd46d7861398f820e44604a0df06aa979a5445fd3b8f3b7f75fa880c4",
+        "1f-proximal-gradient/figures/matrix-product-work.svg": "a80871948dd7e33883fb82399eb2035c9ad8bb0cf7f3e286cbb23c1a1a14b872",
+        "1f-proximal-gradient/figures/matrix-product-work.pdf": "78088d16452ed4aabc38f3f5e0d127ca0341911ae46bfb8b19493e858e2e06a7",
+        "1f-proximal-gradient/figures/method-relative-changes.svg": "f3535db6bcbad4f0e4d5982569a3e9d3d72fcf5375bbdfe60336e50aad3b4068",
+        "1f-proximal-gradient/figures/method-relative-changes.pdf": "87d9460a470683a6b428d42d680dc2fc2eaeb03d0bd5aee392a69f3447ab725f",
+        "1f-proximal-gradient/figures/solve-total-dumbbell.svg": "ca62971549b928026819b25d6b7f94917609820e04db49961e939a10cf2b7f8f",
+        "1f-proximal-gradient/figures/solve-total-dumbbell.pdf": "1eda8dee0c1f90ffca5e5189806b49467af4d5d07f8d36c32e6752c88a7bfcfc"
+      },
+      "added_pages": [
+        {
+          "report_figure": 1,
+          "page_1_based": 9,
+          "source_pdf": "1f-proximal-gradient/figures/small-worker-convergence.pdf",
+          "source_svg": "1f-proximal-gradient/figures/small-worker-convergence.svg"
+        },
+        {
+          "report_figure": 2,
+          "page_1_based": 10,
+          "source_pdf": "1f-proximal-gradient/figures/medium-worker-convergence.pdf",
+          "source_svg": "1f-proximal-gradient/figures/medium-worker-convergence.svg"
+        },
+        {
+          "report_figure": 3,
+          "page_1_based": 11,
+          "source_pdf": "1f-proximal-gradient/figures/matrix-product-work.pdf",
+          "source_svg": "1f-proximal-gradient/figures/matrix-product-work.svg"
+        },
+        {
+          "report_figure": 4,
+          "page_1_based": 12,
+          "source_pdf": "1f-proximal-gradient/figures/method-relative-changes.pdf",
+          "source_svg": "1f-proximal-gradient/figures/method-relative-changes.svg"
+        },
+        {
+          "report_figure": 7,
+          "page_1_based": 13,
+          "source_pdf": "1f-proximal-gradient/figures/solve-total-dumbbell.pdf",
+          "source_svg": "1f-proximal-gradient/figures/solve-total-dumbbell.svg"
+        }
+      ],
+      "existing_report_figures": {
+        "5": 4,
+        "6": 8
+      }
+    },
+    {
+      "topic": "2d",
+      "target": "results/synthetic-formal/2d_results.pdf",
+      "target_sha256": "d170971d5765b4dbf72fecd11888c0fd3d63138720139e695ef170ed15459537",
+      "original": "results/synthetic-formal/archive/2d_results-original.pdf",
+      "original_sha256": "b2674d87b730ccff2d0acaeb19fbac84f8bef83b7fd049d715f8d26a6cf904ab",
+      "pages": 13,
+      "original_pages_render_identical": true,
+      "added_pages_render_identical": true,
+      "embedded_raster_images": 0,
+      "inputs_sha256": {
+        "2d-linear-programming-simplex-methods/figures/small-worker-convergence.svg": "70616b6ab20084aa0ea77d9f9535976153f2c015bcc916d496612d7458786632",
+        "2d-linear-programming-simplex-methods/figures/small-worker-convergence.pdf": "7f878a0ea062f5b1c2788e99e1783d13057cf622c397998f30a5686be803a2e3",
+        "2d-linear-programming-simplex-methods/figures/medium-worker-convergence.svg": "0b6f02351494512ef9130b3c2440b8a62f9874b557578e63326b0198ee3fd0ce",
+        "2d-linear-programming-simplex-methods/figures/medium-worker-convergence.pdf": "e379d4a12e5ff12e7469f410199d85615f969198242af12cd6877ad91a36ee89",
+        "2d-linear-programming-simplex-methods/figures/pricing-pivot-tradeoff.svg": "982471304b112850f70e67d367ad752c5135c4f381b1a1644b7ad2b7033f7969",
+        "2d-linear-programming-simplex-methods/figures/pricing-pivot-tradeoff.pdf": "9fdb5d2ad889af6dab0fe99faede4bec5402e5344e70ab8c8fd95b50a0d08a49",
+        "2d-linear-programming-simplex-methods/figures/method-relative-changes.svg": "5862e65f8d21e281a6fe24501e6eec691c47497bb32ba5337cdcf8542f61a3c8",
+        "2d-linear-programming-simplex-methods/figures/method-relative-changes.pdf": "26cb6560daf6e21c5eff082ab9f59a14003f9b209241909384cafe956200f14d",
+        "2d-linear-programming-simplex-methods/figures/solve-total-dumbbell.svg": "6cc7be005dfa4b8fc5ad3772430bd4881735cb8671b766547573899c311b3de2",
+        "2d-linear-programming-simplex-methods/figures/solve-total-dumbbell.pdf": "5314b6d35b1e4795ac669226497c810e34882ad7cd0e4bdb4707b4c08dfc93a6"
+      },
+      "added_pages": [
+        {
+          "report_figure": 1,
+          "page_1_based": 9,
+          "source_pdf": "2d-linear-programming-simplex-methods/figures/small-worker-convergence.pdf",
+          "source_svg": "2d-linear-programming-simplex-methods/figures/small-worker-convergence.svg"
+        },
+        {
+          "report_figure": 2,
+          "page_1_based": 10,
+          "source_pdf": "2d-linear-programming-simplex-methods/figures/medium-worker-convergence.pdf",
+          "source_svg": "2d-linear-programming-simplex-methods/figures/medium-worker-convergence.svg"
+        },
+        {
+          "report_figure": 3,
+          "page_1_based": 11,
+          "source_pdf": "2d-linear-programming-simplex-methods/figures/pricing-pivot-tradeoff.pdf",
+          "source_svg": "2d-linear-programming-simplex-methods/figures/pricing-pivot-tradeoff.svg"
+        },
+        {
+          "report_figure": 4,
+          "page_1_based": 12,
+          "source_pdf": "2d-linear-programming-simplex-methods/figures/method-relative-changes.pdf",
+          "source_svg": "2d-linear-programming-simplex-methods/figures/method-relative-changes.svg"
+        },
+        {
+          "report_figure": 7,
+          "page_1_based": 13,
+          "source_pdf": "2d-linear-programming-simplex-methods/figures/solve-total-dumbbell.pdf",
+          "source_svg": "2d-linear-programming-simplex-methods/figures/solve-total-dumbbell.svg"
+        }
+      ],
+      "existing_report_figures": {
+        "5": 4,
+        "6": 8
+      }
+    }
+  ]
+}

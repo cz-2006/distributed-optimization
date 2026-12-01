@@ -22,8 +22,8 @@ from threadpoolctl import threadpool_info, threadpool_limits
 from common.load import ROOT, topic_module
 from common.statistics import summarize
 
-lasso = topic_module("proximal-gradient")
-simplex = topic_module("linear-programming-simplex-methods")
+lasso = topic_module("1f-proximal-gradient")
+simplex = topic_module("2d-linear-programming-simplex-methods")
 
 
 def save_json(path, value):
@@ -34,7 +34,7 @@ def save_json(path, value):
 def source_hashes():
     """记录运行时源文件的字节哈希；即使仅改注释，字节哈希也会变化。"""
     files = ["run_experiments.py", "common/parallel.py", "common/statistics.py",
-             "proximal-gradient/lasso.py", "linear-programming-simplex-methods/revised_simplex.py"]
+             "1f-proximal-gradient/lasso.py", "2d-linear-programming-simplex-methods/revised_simplex.py"]
     return {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in files}
 
 

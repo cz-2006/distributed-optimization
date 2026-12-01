@@ -1,0 +1,277 @@
+{
+  "script": "plot_diagnostics.py",
+  "inputs_sha256": {
+    "results/synthetic-formal/runs/1f-medium-fista-p1-r1.json": "4dfe5fe25f2447c61656579ac78a71a59f301cf8b97d216a2455bf60487f958e",
+    "results/synthetic-formal/runs/1f-medium-fista-p1-r2.json": "d30cb0df3818df064e229fb95bbd55da79ce473473d6bb64ae8bc3e5b5d782d3",
+    "results/synthetic-formal/runs/1f-medium-fista-p1-r3.json": "0f00e0c7434de5612b5af6b0f18e5c76ca2d53e5d5b81a8879eace9f518ad651",
+    "results/synthetic-formal/runs/1f-medium-fista-p2-r1.json": "c362e4aa251619af4c0eefd3763c9dd41433714efad017753290ed605354e27c",
+    "results/synthetic-formal/runs/1f-medium-fista-p2-r2.json": "83ff0c9198329da984d4ab3ddde8acd9cec11535138f76878c6da8a31f007dcf",
+    "results/synthetic-formal/runs/1f-medium-fista-p2-r3.json": "ba3d731eb9ca37a67bc7b03112baef8c846542740b54078d2d704eec13b3d139",
+    "results/synthetic-formal/runs/1f-medium-fista-p4-r1.json": "6d3b232aa51b561b4ac7b04c86a235549b13d2a89693ea5c2af0214286194836",
+    "results/synthetic-formal/runs/1f-medium-fista-p4-r2.json": "2de2c5b7e1c538d7e129568c9af53d4eaed18c33564b05e29847803c31f479e7",
+    "results/synthetic-formal/runs/1f-medium-fista-p4-r3.json": "8315f9d785d5fa269c4d6fecdb7fc7c50440caacf9c51e3f6567afaf435479d2",
+    "results/synthetic-formal/runs/1f-medium-ista-p1-r1.json": "4ee5b57dfa78b76546acfec3e29ab4be7bb522420dd6ccceb5c70d561f279073",
+    "results/synthetic-formal/runs/1f-medium-ista-p1-r2.json": "58ece159aab9c128413b7e95ccc3c5bb44cc0c30efea1a5f4d0b63670292c129",
+    "results/synthetic-formal/runs/1f-medium-ista-p1-r3.json": "755f21516334efd606fc4b8c1d7c99a50b94a0574dcb3bf51ea325fdd9259e07",
+    "results/synthetic-formal/runs/1f-medium-ista-p2-r1.json": "fa11c321d158f5ab4f88aabc10595023a1ff0fa15506bc073c8a941dd32002cb",
+    "results/synthetic-formal/runs/1f-medium-ista-p2-r2.json": "b7ea6390e094d1e3eedfd262464820123e5c896c279c9584b34b5bd7c8a9259f",
+    "results/synthetic-formal/runs/1f-medium-ista-p2-r3.json": "284ce162a52a6fd2798c9058dfec682d0a584ce292fb9f8f0382a6086b15eaa7",
+    "results/synthetic-formal/runs/1f-medium-ista-p4-r1.json": "5a9dec6ea9fda199dd0b9e75c323650d0797bad044256ae60754dfaefcd14921",
+    "results/synthetic-formal/runs/1f-medium-ista-p4-r2.json": "91ee3ff3341892435e826557ed5c1f94111747c5284265f04ff344ffa2f95ec6",
+    "results/synthetic-formal/runs/1f-medium-ista-p4-r3.json": "0dedb6b8bed86c9a6f813a334eb0c9d1cd897ba56d7b4ae0ee7bbd6d94c5394a",
+    "results/synthetic-formal/runs/1f-small-fista-p1-r1.json": "e25418620c31255048c13d323774a725d38b18be277e03218c7ea478602603b3",
+    "results/synthetic-formal/runs/1f-small-fista-p1-r2.json": "e82e791bf958c84ba81225529e017c2ff0be8a2bb8f3f7160f45413541f3b667",
+    "results/synthetic-formal/runs/1f-small-fista-p1-r3.json": "f1af24c115385135d1a9cd09f9d0cddbb8716acac103249409cf23f728ee2305",
+    "results/synthetic-formal/runs/1f-small-fista-p2-r1.json": "176c395b03469f37abb5c3350273f4d5e5f26424186d418f609cb87beea64392",
+    "results/synthetic-formal/runs/1f-small-fista-p2-r2.json": "810a736eb7f79a4817f01dc0650f6c4d99abe87b4affed201449ab3a4ebac8bd",
+    "results/synthetic-formal/runs/1f-small-fista-p2-r3.json": "3c68504fb5ea96dae17f7337339207d8acafae6fe1b922e84b6b8cea8d78e42b",
+    "results/synthetic-formal/runs/1f-small-fista-p4-r1.json": "22e00653355f4f266bb6882ab69a29054b8ffb026048776f817b1f67dc52ab45",
+    "results/synthetic-formal/runs/1f-small-fista-p4-r2.json": "427acf72d424f22ffb5b5bb8999bdf41f500604ad8591175914717508c7d256e",
+    "results/synthetic-formal/runs/1f-small-fista-p4-r3.json": "ebf9fb422c4d4620bb11d330de73a249564bf11c946554b70d81f3243a8fa670",
+    "results/synthetic-formal/runs/1f-small-ista-p1-r1.json": "b4db055e2477098a479cfc2dffd2d922a7a8591bc60865f434ef037bf673d802",
+    "results/synthetic-formal/runs/1f-small-ista-p1-r2.json": "e52ab81e08869c4e8c0d6a21154b31d732529b438834ae02e7b846dda7643b00",
+    "results/synthetic-formal/runs/1f-small-ista-p1-r3.json": "c5ed3d3ec93b7415eb46a0e31834f95fc3c8206e11097f251140f707b290841d",
+    "results/synthetic-formal/runs/1f-small-ista-p2-r1.json": "d5b0d8f7602a81a9bfff92fc6519f75ea91cf34effbd9eba28cf089b5e5a72fb",
+    "results/synthetic-formal/runs/1f-small-ista-p2-r2.json": "2af14c531ab7ed157396984f95883473bf6b742280d83075d1a665cf84b30150",
+    "results/synthetic-formal/runs/1f-small-ista-p2-r3.json": "d72757badf18e96134923e48a5e6de4c760922cf6568949cb4090fbbd76467ed",
+    "results/synthetic-formal/runs/1f-small-ista-p4-r1.json": "e0f35d9e757d254ac0be5bdbfa7a70b122b3a8d5f540ade0c6569da04c682175",
+    "results/synthetic-formal/runs/1f-small-ista-p4-r2.json": "ab15c37779751c679a4f4e4c2d7ba61a455c9cba981b8c0397d4eb59ea3adb09",
+    "results/synthetic-formal/runs/1f-small-ista-p4-r3.json": "b04915715147ea619ff9092f50fee979bb2c7ce5320f8cfa9db201559aec5bc4",
+    "results/synthetic-formal/runs/2d-medium-full-p1-r1.json": "1ce697a14e4cbdb544a7bdbf9f029fa5f10d4a1357a9bc2b0e5ed0a93743c003",
+    "results/synthetic-formal/runs/2d-medium-full-p1-r2.json": "03e408d900618b637e8974d5ed0275dc4910495bb8450259e7a27fb215afa53b",
+    "results/synthetic-formal/runs/2d-medium-full-p1-r3.json": "2cf86bef63fdcdc2313796e36f98f301c4e869a1bfc7621eab373bcebf1d681f",
+    "results/synthetic-formal/runs/2d-medium-full-p2-r1.json": "d9991cabab20ae72ecc6cbef3841700f2f1f97d9aa92b230784130d54247a012",
+    "results/synthetic-formal/runs/2d-medium-full-p2-r2.json": "122daea01c5fdab6d525599d4d7ff0dfbf77bd1ed92d8d60aacd68a05e6555f0",
+    "results/synthetic-formal/runs/2d-medium-full-p2-r3.json": "3196c25f6aa4f264dc70e82b626833f11657f5133ec47e3fe95dcfa94e94f3aa",
+    "results/synthetic-formal/runs/2d-medium-full-p4-r1.json": "cfd835d1ebe8c27d48bae6db85a0270f324481e6e3755ec7bedb0675430ac4ca",
+    "results/synthetic-formal/runs/2d-medium-full-p4-r2.json": "a661576ecb21ff312ccde2a89a0de273739aacacf27bbe113e623ac34eb0d2e6",
+    "results/synthetic-formal/runs/2d-medium-full-p4-r3.json": "edc9d6d1efd9ee4988c9529da5517f79796b3eef59bf5990660146c062492d2c",
+    "results/synthetic-formal/runs/2d-medium-partial-p1-r1.json": "a749b0acf62902e983646455703348f28ad392f3ae4ab76172e747db1c3abe23",
+    "results/synthetic-formal/runs/2d-medium-partial-p1-r2.json": "e984d06786eddffc24efe89039c7ee01e197db20e6d5a4be51fab9c074a1d8ef",
+    "results/synthetic-formal/runs/2d-medium-partial-p1-r3.json": "1c42e780628f0af00f02560b7ced8be37040054bf827161125c67056591b5684",
+    "results/synthetic-formal/runs/2d-medium-partial-p2-r1.json": "bc3c96e5d41e2d2ddd9c21701e9f5431b104aeffe27b65961d864083f2e571ab",
+    "results/synthetic-formal/runs/2d-medium-partial-p2-r2.json": "fd919e4c6f21f181d771f5f6238cfdc5635f60fc37627e9f25ac18b691130a98",
+    "results/synthetic-formal/runs/2d-medium-partial-p2-r3.json": "e988c28ebc6f45dd559b11c12772ae457bbc5f0ad4c78b4f483ac618316685b1",
+    "results/synthetic-formal/runs/2d-medium-partial-p4-r1.json": "42360aca0ccf7e932fc2520800e4352a473fd05f547290cffe57f5c16a04e2a0",
+    "results/synthetic-formal/runs/2d-medium-partial-p4-r2.json": "a6be4b238c07e340817ce8c413cb564eb1c7081143e4e8b416d2d29b8e03924e",
+    "results/synthetic-formal/runs/2d-medium-partial-p4-r3.json": "887e771c229d3c161fb10eb7068ccdb0b50c7bebf066e64fb3107a5ac6dab05a",
+    "results/synthetic-formal/runs/2d-small-full-p1-r1.json": "c802756fe43dbf2af30e78f889d5c20030488a57f66389190cd771cea9d5561f",
+    "results/synthetic-formal/runs/2d-small-full-p1-r2.json": "b99e54cb016aef5f3fc983c5241b148bf01b7884c4e7204f4a8c9186962279d7",
+    "results/synthetic-formal/runs/2d-small-full-p1-r3.json": "39d40dbaf784b32203515132a4677fc0dace12792a4bebb2e2f505986a3ef0dc",
+    "results/synthetic-formal/runs/2d-small-full-p2-r1.json": "b7bd74c5d3a4ca96a5a4c830507f71576defa3478c54de9efa278450d9b37744",
+    "results/synthetic-formal/runs/2d-small-full-p2-r2.json": "6ba46ad93c605deecf0d3c398c20ffccc9478fc28fdeb50e3396bf64af4c25ae",
+    "results/synthetic-formal/runs/2d-small-full-p2-r3.json": "59a137c13b60a71585d90d0805386a8da728719b7319588e78ff86f8dac3b896",
+    "results/synthetic-formal/runs/2d-small-full-p4-r1.json": "54b484c8ba8db84bfceb9adc253acb2660b9b7fd3363e800d9e1884484bca80a",
+    "results/synthetic-formal/runs/2d-small-full-p4-r2.json": "4f8005f9d1c072992d8cef05ffa9abe832383587080acc57cad0bec8fb3246ff",
+    "results/synthetic-formal/runs/2d-small-full-p4-r3.json": "85807349c41517cc070095891d86e8f59ba89b5551e663ddd97bcd891efbac71",
+    "results/synthetic-formal/runs/2d-small-partial-p1-r1.json": "fa0898d6e4f5a161891e615933abfd46bbe9bed4d7be5babf50d7cda93a42521",
+    "results/synthetic-formal/runs/2d-small-partial-p1-r2.json": "9ccccad2eb4940374509ee1f2fe9f883271565f4ec76a817f0b4390799446c13",
+    "results/synthetic-formal/runs/2d-small-partial-p1-r3.json": "19f1682968eb0a1d7253a1a70452b746855a0678b48a36f793809c880275eb34",
+    "results/synthetic-formal/runs/2d-small-partial-p2-r1.json": "7a9823fbd765eae22e77875fec2033a4e9a4307770e818d1c0616f6d1321e0fc",
+    "results/synthetic-formal/runs/2d-small-partial-p2-r2.json": "fb710e02a33dc4f8f4942c6febb8f2537bb2928b1d3053367e4f72436e216eb6",
+    "results/synthetic-formal/runs/2d-small-partial-p2-r3.json": "72bc951afd03106f4a7d1ff6876488f6b55884bbfa66cffe7e63032bb08636c2",
+    "results/synthetic-formal/runs/2d-small-partial-p4-r1.json": "9402ffa10c00289f49f840b923d061cd7c1e4c65288a017591586365f772dd27",
+    "results/synthetic-formal/runs/2d-small-partial-p4-r2.json": "35a1ad5b9db7bf7ba198061a8a76824ee11aaca03cca5c26328dd52c0e1bfdfc",
+    "results/synthetic-formal/runs/2d-small-partial-p4-r3.json": "a8fc664c7665c35110f0c464c4c8be2f61bb8ee0ff062efa80ecfae8098ebfce"
+  },
+  "source_records_unchanged": true,
+  "figures": [
+    {
+      "files_sha256": {
+        "1f-proximal-gradient/figures/matrix-product-work.pdf": "78088d16452ed4aabc38f3f5e0d127ca0341911ae46bfb8b19493e858e2e06a7",
+        "1f-proximal-gradient/figures/matrix-product-work.svg": "a80871948dd7e33883fb82399eb2035c9ad8bb0cf7f3e286cbb23c1a1a14b872"
+      },
+      "data": [
+        {
+          "case": "small",
+          "method": "ista",
+          "processes": 1,
+          "forward_median": 309.0,
+          "transpose_median": 309.0,
+          "total": 618.0
+        },
+        {
+          "case": "small",
+          "method": "ista",
+          "processes": 2,
+          "forward_median": 309.0,
+          "transpose_median": 309.0,
+          "total": 618.0
+        },
+        {
+          "case": "small",
+          "method": "ista",
+          "processes": 4,
+          "forward_median": 309.0,
+          "transpose_median": 309.0,
+          "total": 618.0
+        },
+        {
+          "case": "small",
+          "method": "fista",
+          "processes": 1,
+          "forward_median": 463.0,
+          "transpose_median": 276.0,
+          "total": 739.0
+        },
+        {
+          "case": "small",
+          "method": "fista",
+          "processes": 2,
+          "forward_median": 463.0,
+          "transpose_median": 276.0,
+          "total": 739.0
+        },
+        {
+          "case": "small",
+          "method": "fista",
+          "processes": 4,
+          "forward_median": 463.0,
+          "transpose_median": 276.0,
+          "total": 739.0
+        },
+        {
+          "case": "medium",
+          "method": "ista",
+          "processes": 1,
+          "forward_median": 459.0,
+          "transpose_median": 459.0,
+          "total": 918.0
+        },
+        {
+          "case": "medium",
+          "method": "ista",
+          "processes": 2,
+          "forward_median": 459.0,
+          "transpose_median": 459.0,
+          "total": 918.0
+        },
+        {
+          "case": "medium",
+          "method": "ista",
+          "processes": 4,
+          "forward_median": 459.0,
+          "transpose_median": 459.0,
+          "total": 918.0
+        },
+        {
+          "case": "medium",
+          "method": "fista",
+          "processes": 1,
+          "forward_median": 523.0,
+          "transpose_median": 312.0,
+          "total": 835.0
+        },
+        {
+          "case": "medium",
+          "method": "fista",
+          "processes": 2,
+          "forward_median": 523.0,
+          "transpose_median": 312.0,
+          "total": 835.0
+        },
+        {
+          "case": "medium",
+          "method": "fista",
+          "processes": 4,
+          "forward_median": 523.0,
+          "transpose_median": 312.0,
+          "total": 835.0
+        }
+      ],
+      "script": "plot_worker_views.py"
+    },
+    {
+      "files_sha256": {
+        "2d-linear-programming-simplex-methods/figures/pricing-pivot-tradeoff.pdf": "9fdb5d2ad889af6dab0fe99faede4bec5402e5344e70ab8c8fd95b50a0d08a49",
+        "2d-linear-programming-simplex-methods/figures/pricing-pivot-tradeoff.svg": "982471304b112850f70e67d367ad752c5135c4f381b1a1644b7ad2b7033f7969"
+      },
+      "data": [
+        {
+          "case": "small",
+          "method": "full",
+          "processes": 1,
+          "pricing_columns_median": 353000.0,
+          "pivots_median": 352.0
+        },
+        {
+          "case": "small",
+          "method": "full",
+          "processes": 2,
+          "pricing_columns_median": 353000.0,
+          "pivots_median": 352.0
+        },
+        {
+          "case": "small",
+          "method": "full",
+          "processes": 4,
+          "pricing_columns_median": 353000.0,
+          "pivots_median": 352.0
+        },
+        {
+          "case": "small",
+          "method": "partial",
+          "processes": 1,
+          "pricing_columns_median": 118184.0,
+          "pivots_median": 461.0
+        },
+        {
+          "case": "small",
+          "method": "partial",
+          "processes": 2,
+          "pricing_columns_median": 85897.0,
+          "pivots_median": 338.0
+        },
+        {
+          "case": "small",
+          "method": "partial",
+          "processes": 4,
+          "pricing_columns_median": 96673.0,
+          "pivots_median": 375.0
+        },
+        {
+          "case": "medium",
+          "method": "full",
+          "processes": 1,
+          "pricing_columns_median": 9150000.0,
+          "pivots_median": 1829.0
+        },
+        {
+          "case": "medium",
+          "method": "full",
+          "processes": 2,
+          "pricing_columns_median": 9150000.0,
+          "pivots_median": 1829.0
+        },
+        {
+          "case": "medium",
+          "method": "full",
+          "processes": 4,
+          "pricing_columns_median": 9150000.0,
+          "pivots_median": 1829.0
+        },
+        {
+          "case": "medium",
+          "method": "partial",
+          "processes": 1,
+          "pricing_columns_median": 1939363.0,
+          "pivots_median": 1538.0
+        },
+        {
+          "case": "medium",
+          "method": "partial",
+          "processes": 2,
+          "pricing_columns_median": 2525783.0,
+          "pivots_median": 2014.0
+        },
+        {
+          "case": "medium",
+          "method": "partial",
+          "processes": 4,
+          "pricing_columns_median": 2324485.0,
+          "pivots_median": 1851.0
+        }
+      ]
+    }
+  ]
+}

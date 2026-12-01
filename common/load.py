@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def topic_module(topic):
     """将选题目录加入模块搜索路径，以实际文件模块名导入求解器。"""
-    names = {"proximal-gradient": "lasso", "linear-programming-simplex-methods": "revised_simplex"}
+    names = {"1f-proximal-gradient": "lasso", "2d-linear-programming-simplex-methods": "revised_simplex"}
     path = str(ROOT / topic)
     if path not in sys.path:
         sys.path.insert(0, path)

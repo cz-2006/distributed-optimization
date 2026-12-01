@@ -1,51 +1,28 @@
-# Distributed Optimization Algorithms
+# 分布式优化算法课程项目
 
-Course project on distributed optimization algorithms.
+本仓库包含两个课程项目：分布式 ISTA 与 FISTA，以及采用并行定价的修正单纯形法。两份项目报告均包含**算法描述和性能评估**，涵盖更新公式、分布式伪代码、实验设置与结果分析。
 
-Project requirements, decisions, progress, and pending questions are maintained in [项目记录](PROJECT_LOG.md).
+| 项目 | 报告 |
+| --- | --- |
+| 1f：分布式 ISTA 与 FISTA | [项目报告（PDF）](output/pdf/1f_report.pdf) |
+| 2d：采用并行定价的修正单纯形法 | [项目报告（PDF）](output/pdf/2d_report.pdf) |
 
-Math in the algorithm documents uses `$...$` for inline formulas and `$$...$$` for display formulas, compatible with VS Code's built-in Markdown preview. Keep `markdown.math.enabled` enabled (the default). Algorithm pseudocode follows the course example with explicit inputs/outputs, numbered steps and aligned math; actual program snippets use code blocks.
+## 文件说明
 
-## Topics
-
-- `proximal-gradient/`: distributed proximal-gradient methods for sparse optimization, with FISTA as the accelerated comparison.
-- `linear-programming-simplex-methods/`: revised-simplex methods and block-structured distributed variants for linear programming.
-
-Each topic contains its algorithm description, implementation, reproducible experiment configuration, result tables, and vector PDF figures.
-
-## Status
-
-The project uses synthetic Lasso and resource-allocation LP instances; public benchmark integration has been cancelled. All 72 small/medium repeated runs reached their targets and passed verification. The configuration is in [experiments/synthetic.json](experiments/synthetic.json). Formal large experiments require explicit user approval before running.
-
-## Repeated synthetic experiments
-
-The two sizes per topic, two methods, P=1/2/4 and three timing repeats give 72 runs. All comparisons use fixed instances and initializations. Methods and process counts are interleaved within each repetition, with serial experiment execution and one BLAS thread per process.
-
-```powershell
-$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
-python -m pytest tests -q -p no:cacheprovider
-python run_experiments.py
-python analyze_experiments.py --previews
-```
-
-Finish correctness tests before starting timings. The experiment runner preserves existing output; `--resume` skips saved runs only when config and solver/instrumentation source hashes match. It excludes the large sizes. Analysis only reads saved runs and does not solve again.
-
-Results: [experiment report](results/synthetic-formal/report.md), [summary CSV](results/synthetic-formal/summary.csv), [1f vector PDF](results/synthetic-formal/1f_results.pdf), [2d vector PDF](results/synthetic-formal/2d_results.pdf). The report separates solve time from initialization and distinguishes timing repeats from independent data instances. Each curve is an actual run at the median observed target time; error bars show the min–max range of three repeats.
-
-## Run the current stage
-
-Use Python 3.10+ with the dependencies in `requirements.txt`. From this directory:
-
-```powershell
-python -m pytest tests -q
-python run_pilot.py --stage medium --processes 1 2 4 --seconds 8
-python run_pilot.py --stage medium --processes 2 --seconds 15 --calibrate
-```
-
-Recorded output directories are protected against overwriting. The two pilot commands have already been run; inspect their saved results rather than rerunning them. The runner has no large-experiment mode. A one-off calibration increases iteration caps while retaining the same medium-size data and short time budget.
-
-See [first-stage results and limitations](PILOT_REPORT.md), [pilot summary](results/pilot-medium/summary.csv), and [calibration summary](results/pilot-medium-calibration/summary.csv). Each result directory includes full convergence histories in JSON and two vector PDF reports covering the three required views. The initial pilot reports now separate process counts onto individual pages for readability; the old single-page versions are archived. Each configuration has only one timing observation.
-
-To redraw saved histories without rerunning experiments: `python replot_pilots.py --directory results/pilot-medium`.
-
-P means compute workers, with one additional coordinator. All variants use persistent `spawn` workers and one BLAS thread per process. Initialization/data distribution, iterative solve time, sampled process memory, synchronization and logical numeric payload are recorded separately. The current single-machine communication uses pipes.
+| 文件夹或文件 | 用途 |
+| --- | --- |
+| `1f-proximal-gradient/` | 1f 项目的报告、算法实现 `lasso.py` 和报告插图 `figures/`。 |
+| `2d-linear-programming-simplex-methods/` | 2d 项目的报告、算法实现 `revised_simplex.py` 和报告插图 `figures/`。 |
+| `common/` | 两个项目共用的进程通信、统计及绘图工具。 |
+| `experiments/` | 实验配置与图表、派生指标的统计记录；`synthetic.json` 为正式实验配置。 |
+| `results/` | 实验结果；`synthetic-formal/` 保存正式实验的原始记录、汇总表与图表 PDF，其余目录保存预实验结果。 |
+| `tests/` | 算法正确性与统计功能测试。 |
+| `output/pdf/` | 两份项目报告的 PDF 版本。 |
+| `run_experiments.py` | 运行正式实验并保存结果。 |
+| `analyze_experiments.py`、`analyze_costs.py` | 汇总已有实验结果，分析计算量、通信量与耗时。 |
+| `plot_comparisons.py`、`plot_diagnostics.py`、`plot_worker_views.py` | 根据已有结果绘制方法对比、诊断及不同进程数下的性能图。 |
+| `merge_report_figures.py` | 整理、合并报告图表。 |
+| `run_pilot.py`、`replot_pilots.py` | 运行预实验，以及根据已有预实验记录重新绘图。 |
+| `requirements.txt` | Python 依赖列表。 |
+| [PILOT_REPORT.md](PILOT_REPORT.md) | 预实验结果与分析。 |
+| [PROJECT_LOG.md](PROJECT_LOG.md) | 项目要求、实施决策及进度记录。 |
