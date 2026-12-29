@@ -13,3 +13,7 @@ results/tmp/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 本地提交包含学号、姓名和邮箱，生成后通过离线方式提交。
+submission/
+results/document-build/

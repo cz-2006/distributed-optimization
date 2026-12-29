@@ -1,0 +1,236 @@
+\input{preamble.tex}
+\begin{document}
+{\centering\Large\bfseries 1f：分布式 ISTA 与 FISTA：性能评估\par}
+\vspace{1em}\section{性能评估}\label{ux6027ux80fdux8bc4ux4f30}
+
+12 月 1 日时，本项目已完成全部实验及结果分析。由于后续项目要求更改，将原有实验代码（\nolinkurl{run_experiments.py} 和 \nolinkurl{tests/test_algorithms.py}）按实验类型整理为以下独立脚本，并补充了代码注释。本报告中的实验数据均由原始代码运行得到，整理后的脚本仅用于展示各类实验的实现过程。收敛性比较与并行扩展性分析使用同一批性能实验记录。
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+功能测试 & \nolinkurl{experiments/standalone/1f/FunctionalTest.py}\\
+ & \nolinkurl{output/excel/1f/FunctionalTest.xlsx}\\[2pt]
+收敛性与算法比较 & \nolinkurl{experiments/standalone/1f/ConvergenceComparisonTest.py}\\
+ & \nolinkurl{output/excel/1f/ConvergenceComparisonTest.xlsx}\\[2pt]
+并行扩展性测试 & \nolinkurl{experiments/standalone/1f/ParallelScalingTest.py}\\
+ & \nolinkurl{output/excel/1f/ParallelScalingTest.xlsx}
+\end{tabular}
+\end{center}
+
+\subsection{数据集构造方式和实验参数设置}\label{ux5b9eux9a8cux6570ux636eux4e0eux53c2ux6570ux8bbeux7f6e}
+
+数据生成使用随机种子 7。对于矩阵 \(A\) 的每一行，各特征按下式依次生成：
+\[
+a_j=0.8a_{j-1}+\sqrt{1-0.8^2}\,Z_j
+\]
+
+其中 \(a_0=0\)，各 \(Z_j\) 相互独立且服从标准正态分布。
+
+递推的初始状态设为零，随后将矩阵各列除以其均方根。随机选取 \(x_{\mathrm{true}}\) 的 30 个分量，分别从标准正态分布中独立采样，其余分量设为零，令 \(b=Ax_{\mathrm{true}}+0.1\varepsilon\)，噪声向量 \(\varepsilon\) 的各分量独立服从标准正态分布，取 \(\lambda=0.05\lambda_{\max}\)，其中 \(\lambda_{\max}=\|A^\top b\|_\infty/n\) 是零向量成为最优解的临界值。
+
+小规模与中等规模分别取 \((n,d)=(5000,500)\)、\((20000,1000)\)。
+
+两种方法使用相同数据、零初值与 \(L_0=1\)，分别测试 \(P=1,2,4\)，每种配置重复运行 3 次，共 36 次运行。各轮重复实验中的配置顺序由随机种子 19 确定，各次实验串行执行。
+
+实验平台为 Ryzen 5 5500U、16 GB 内存，软件为 Python 3.10.19、NumPy 1.26.4、SciPy 1.15.3。实验采用单机多进程方式，各进程的 BLAS 线程数均设为 1；\(P\) 表示工作进程数。
+
+每 5 轮检查一次归一化对偶间隙，阈值为 \(10^{-5}\)；每次运行最多 30 秒或 3000 轮。达标时间从求解开始计至首次检查达标，包含回溯、质量检查、通信和内存采样；数据生成、分片准备、进程启动及最终独立验证不计入达标时间。每种配置的运行时间取 3 次实验的中位数，同时记录最小值和最大值。总耗时为求解时间、数据分片时间与进程启动时间之和，按每次运行分别计算后取中位数。
+
+\subsection{实验目的}\label{ux5b9eux9a8cux7c7bux578bux4e0eux76eeux7684}
+
+\textbf{功能测试。} 使用具有解析解的实例（\(A=\sqrt{4}I_4\)）和小规模随机实例（\((n,d)=(180,20)\)，随机种子为 13），检验算法更新及对偶间隙计算的正确性，并测试时间预算为零时程序能否正常返回。测试正常通过。
+
+\textbf{收敛性与算法比较。} 比较 ISTA 和 FISTA 达到相同精度所需的迭代次数、计算量和运行时间，分析引入动量项对收敛速度和计算成本的影响。
+
+\textbf{并行扩展性测试。} 固定问题规模，分别设置工作进程数 $P=1,2,4$，比较不同进程数下的求解时间和加速比，分析通信开销及进程启动成本对并行加速效果的影响。
+
+
+\subsection{两种算法的收敛速度与计算成本}\label{ux4e24ux79cdux7b97ux6cd5ux7684ux6536ux655bux901fux5ea6ux4e0eux8ba1ux7b97ux6210ux672c}
+
+本节表格列出 \(P=2\) 时的实验结果，图中同时给出 \(P=1,2,4\) 的结果。
+
+\par\noindent\begin{minipage}{\linewidth}\centering\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2222}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2222}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2222}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+规模
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+方法
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+迭代次数
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+样本梯度计算次数（百万次）
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+等效前向乘法次数 / 转置乘法次数
+\end{minipage} \\
+\midrule\noalign{}
+
+
+
+小规模 & ISTA & 305 & 1.545 & 309 / 309 \\
+小规模 & FISTA & 230 & 1.380 & 463 / 276 \\
+中等规模 & ISTA & 455 & 9.180 & 459 / 459 \\
+中等规模 & FISTA & 260 & 6.240 & 523 / 312 \\
+\bottomrule\end{tabular}\end{adjustbox}
+\end{minipage}\par
+
+
+等效矩阵乘法次数为各工作进程局部矩阵乘法次数之和除以 \(P\)。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图1：小规模 Lasso 在不同工作进程数下的收敛与计算量}]{figures/1f-small-worker-convergence.pdf}}
+
+图 1 展示小规模 Lasso 的收敛曲线。上、下两行分别为 ISTA、FISTA，左、右两列的横轴分别为时间（秒）、累计样本梯度计算次数（百万次），纵轴为归一化对偶间隙。蓝、橙、紫分别对应 \(P=1,2,4\)；每条曲线取自该配置达标时间居中的一次运行。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图2：中等规模 Lasso 在不同工作进程数下的收敛与计算量}]{figures/1f-medium-worker-convergence.pdf}}
+
+图 2 展示中等规模 Lasso 的结果，相关设置与图 1 相同。
+
+由图 1、2 可见，改变工作进程数后，两种算法各自的收敛曲线在以计算量为横轴时基本重合。这是因为数据分片并未改变每轮迭代所使用的全局梯度，进程数主要影响执行时间。
+
+ISTA 复用候选点梯度，每轮约需一次前向乘法、一次转置乘法和一轮通信。FISTA 分别评估外推点与候选点，并每 5 轮计算候选点梯度；平均每轮约需 2 次前向乘法、1.2 次转置乘法和 2 轮通信。
+
+下表将累计计算量、通信轮数和求解时间分别除以迭代次数，再取中位数，包含初始化、回溯及精度检查的开销。
+
+\par\noindent\begin{minipage}{\linewidth}\centering\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}llrrr@{}}
+\toprule\noalign{}
+规模 & 方法 & 每轮矩阵乘法次数 & 每轮通信轮数 & 每轮求解耗时（ms） \\
+\midrule\noalign{}
+
+
+
+小规模 & ISTA & 2.026 & 1.013 & 2.572 \\
+小规模 & FISTA & 3.213 & 2.013 & 4.357 \\
+中等规模 & ISTA & 2.018 & 1.009 & 13.074 \\
+中等规模 & FISTA & 3.212 & 2.012 & 19.378 \\
+\bottomrule\end{tabular}\end{adjustbox}
+\end{minipage}\par
+
+
+FISTA 的时间收益取决于迭代次数减少能否抵消单轮成本增加。\(P=2\) 时，小规模迭代次数减少约 24.6\%，矩阵乘法总次数却由 618 增至 739，达标时间由 0.784 秒增至 1.002 秒。中等规模迭代次数减少约 42.9\%，乘法总次数由 918 降至 835，达标时间由 5.948 秒降至 5.038 秒。两种算法均回溯 3 次。
+
+按上述单轮乘法次数估算，FISTA 的迭代次数需减少约 37.5\% 才能降低总乘法次数，与两种规模下的计算量变化一致（图 3、4）。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图3：两种规模下 ISTA 与 FISTA 的矩阵乘法计算量}]{figures/1f-matrix-product-work.pdf}}
+
+图 3：等效前向与转置乘法次数（含精度检查）。左图和右图分别对应小规模和中等规模问题；每种算法的三根柱子依次对应 \(P=1,2,4\)，浅色与深色斜线分别表示前向、转置乘法。
+
+\par\noindent\begin{minipage}{\linewidth}\centering\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}llrr@{}}
+\toprule\noalign{}
+规模 & 方法 & 通信轮数 & 数值通信量（MiB） \\
+\midrule\noalign{}
+
+
+
+小规模 & ISTA & 309 & 4.73 \\
+小规模 & FISTA & 463 & 5.67 \\
+中等规模 & ISTA & 459 & 14.04 \\
+中等规模 & FISTA & 523 & 12.77 \\
+\bottomrule\end{tabular}\end{adjustbox}
+\end{minipage}\par
+
+一次评估请求及所有工作进程的回复计为一轮通信。通信量仅统计双向传输的数值数据和计时信息，不包括初始数据分片、序列化及协议开销。\(1\,\mathrm{MiB}=2^{20}\) 字节。
+
+中等规模 FISTA 的通信轮数更多，数值通信量却更小，因为部分候选点评估只返回损失统计量，省去了梯度向量的传输。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图4：FISTA 相对于 ISTA 的迭代次数、矩阵乘法次数和求解时间变化}]{figures/1f-method-relative-changes.pdf}}
+
+图 4：FISTA 相对于相同进程数下 ISTA 的指标变化率。左图和右图分别对应小规模和中等规模问题，每组依次为 \(P=1,2,4\)。
+
+\subsection{增加工作进程后的加速效果}\label{ux589eux52a0ux5de5ux4f5cux8fdbux7a0bux540eux7684ux52a0ux901fux6548ux679c}
+
+对于同一问题和算法，按求解时间的中位数计算加速比 \(S_P=\operatorname{median}(T_1)/\operatorname{median}(T_P)\)。表中方括号内为 3 次运行的最小值和最大值。
+
+\par\noindent\begin{minipage}{\linewidth}\centering\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}llrlr@{}}
+\toprule\noalign{}
+规模 & 方法 & 工作进程数 & 达标时间（秒） & 加速比 \\
+\midrule\noalign{}
+
+
+
+小规模 & ISTA & 1 & 1.012 {[}0.998, 1.031{]} & 1.00 \\
+小规模 & ISTA & 2 & 0.784 {[}0.760, 0.791{]} & 1.29 \\
+小规模 & ISTA & 4 & 0.793 {[}0.771, 0.804{]} & 1.28 \\
+小规模 & FISTA & 1 & 1.273 {[}1.257, 1.281{]} & 1.00 \\
+小规模 & FISTA & 2 & 1.002 {[}0.981, 1.014{]} & 1.27 \\
+小规模 & FISTA & 4 & 0.992 {[}0.973, 1.013{]} & 1.28 \\
+中等规模 & ISTA & 1 & 7.357 {[}6.988, 8.075{]} & 1.00 \\
+中等规模 & ISTA & 2 & 5.948 {[}5.764, 6.098{]} & 1.24 \\
+中等规模 & ISTA & 4 & 5.745 {[}5.234, 5.751{]} & 1.28 \\
+中等规模 & FISTA & 1 & 7.549 {[}6.706, 7.681{]} & 1.00 \\
+中等规模 & FISTA & 2 & 5.038 {[}4.825, 5.333{]} & 1.50 \\
+中等规模 & FISTA & 4 & 5.298 {[}4.720, 5.308{]} & 1.42 \\
+\bottomrule\end{tabular}\end{adjustbox}
+\end{minipage}\par
+
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图5：小规模 Lasso 的重复计时与加速比}]{figures/1f-small-scaling.pdf}}
+
+图 5：小规模 Lasso 的达标时间（秒）与加速比，横轴为工作进程数，误差条为最小---最大范围。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图6：中等规模 Lasso 的重复计时与加速比}]{figures/1f-medium-scaling.pdf}}
+
+图 6 展示中等规模 Lasso 的结果，坐标和误差条的含义与图 5 相同。
+
+
+由图 5、6 可知，增加工作进程数可以缩短求解时间，但从 2 个增加到 4 个时，加速效果不再明显。下表给出了中等规模问题的并行效率 \(E_P=S_P/P\) 及各阶段耗时。其中，本地计算时间为每轮耗时最长的工作进程的计算时间之和；同步评估时间从发出请求开始，至收到所有工作进程的回复为止，包含本地计算时间。
+
+
+\par\noindent\begin{minipage}{\linewidth}\centering\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1304}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+方法
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+工作进程数
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+并行效率
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+本地计算（秒）
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+同步评估阶段（秒）
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+分片准备与启动（秒）
+\end{minipage} \\
+\midrule\noalign{}
+
+
+
+ISTA & 1 & 100.0\% & 6.959 & 7.228 & 1.669 \\
+ISTA & 2 & 61.8\% & 5.538 & 5.807 & 3.212 \\
+ISTA & 4 & 32.0\% & 5.256 & 5.574 & 6.165 \\
+FISTA & 1 & 100.0\% & 7.151 & 7.427 & 1.735 \\
+FISTA & 2 & 74.9\% & 4.618 & 4.893 & 3.007 \\
+FISTA & 4 & 35.6\% & 4.803 & 5.122 & 5.955 \\
+\bottomrule\end{tabular}\end{adjustbox}
+\end{minipage}\par
+
+对于中等规模问题，FISTA 在两个工作进程下的加速比为 1.50，增加至四个工作进程后，加速比降至 1.42，本地计算时间反而有所增加。相比之下，ISTA 的本地计算时间略有下降。尽管两种算法各自的总等效计算量保持不变，但本地计算时间和同步评估时间均未随工作进程数的增加而成比例缩短。
+
+考虑数据分片和进程启动的开销后，中等规模问题中 FISTA 在 \(P=1,2,4\) 时的总耗时分别为 9.346、8.045 和 11.254 秒，使用四个工作进程反而比单个工作进程耗时更长。对于小规模问题，两种算法的总耗时均随工作进程数的增加而上升（图 7）。总耗时先对每次运行的求解与准备、启动时间求和，再取中位数。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图7：Lasso 求解时间与总耗时对比}]{figures/1f-solve-total-dumbbell.pdf}}
+
+图 7：求解与总耗时（秒）。左图和右图分别对应小规模和中等规模问题；蓝色圆点表示求解时间，紫色菱形表示包含分片准备与启动的总耗时。
+
+\subsection{实验结果和结论}\label{ux5b9eux9a8cux7ed3ux8bbaux4e0eux7ed3ux679cux9a8cux8bc1}
+
+FISTA 在两种规模下所需的迭代次数均少于 ISTA，但由于每轮计算量较大，只在中等规模、两个和四个工作进程的配置下表现得更快。两种算法在增加工作进程后均获得了一定的加速，但从两个增加到四个时，求解时间没有明显缩短。
+
+所有的实验均达到规定精度。采用集中式计算对最终结果进行独立验证，所得归一化对偶间隙最大值约为 \(9.55\times10^{-6}\)，低于设定的阈值 \(10^{-5}\)。
+
+本实验仅在单机多进程环境下进行，每种规模使用同一组数据重复运行 3 次以观察运行时间的波动。实验采用归一化对偶间隙衡量解的精度。
+
+\end{document}

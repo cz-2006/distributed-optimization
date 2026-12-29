@@ -1,0 +1,38 @@
+{
+  "1f_algorithm": {
+    "source": "1f手改版.tex",
+    "kind": "algorithm",
+    "title": "1f：分布式 ISTA 与 FISTA：算法描述",
+    "hand_edited": true
+  },
+  "1f_performance": {
+    "source": "1f手改版.tex",
+    "kind": "performance",
+    "title": "1f：分布式 ISTA 与 FISTA：性能评估",
+    "hand_edited": true
+  },
+  "1f_report": {
+    "source": "1f手改版.tex",
+    "kind": "report",
+    "title": "1f：分布式 ISTA 与 FISTA",
+    "hand_edited": true
+  },
+  "2d_algorithm": {
+    "source": "2d手改版.tex",
+    "kind": "algorithm",
+    "title": "2d：采用并行定价的修正单纯形法：算法描述",
+    "hand_edited": true
+  },
+  "2d_performance": {
+    "source": "2d手改版.tex",
+    "kind": "performance",
+    "title": "2d：采用并行定价的修正单纯形法：性能评估",
+    "hand_edited": true
+  },
+  "2d_report": {
+    "source": "2d手改版.tex",
+    "kind": "report",
+    "title": "2d：采用并行定价的修正单纯形法",
+    "hand_edited": true
+  }
+}

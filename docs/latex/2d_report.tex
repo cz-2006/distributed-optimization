@@ -1,0 +1,464 @@
+\input{preamble.tex}
+\begin{document}
+{\centering\Large\bfseries 2d：采用并行定价的修正单纯形法\par}
+\vspace{1em}
+比较修正单纯形法中的完整定价与循环部分定价，考察减少定价计算能否缩短线性规划的求解时间。两种方法都将矩阵的列分配给多个工作进程，由各进程计算约化成本，协调进程负责基求解和换基。实验还比较不同工作进程数下的表现，分析列扫描量、换基次数及并行开销对求解性能的影响。
+
+\section{算法描述}\label{ux7b97ux6cd5ux63cfux8ff0}
+
+\subsection{优化问题：标准形式线性规划}\label{ux7ebfux6027ux89c4ux5212ux6a21ux578bux4e0eux6362ux57faux6b65ux9aa4}
+
+设 \(A\in\mathbb R^{m\times N}\)、\(b\in\mathbb R^m\)、\(c\in\mathbb R^N\)，研究标准形式线性规划（LP）：
+
+\[
+\min_{x\ge0}c^\top x,\qquad Ax=b.
+\]
+
+给定基变量索引集 \(\mathcal{B}\)，从 \(A\) 中取出对应的列构成非奇异基矩阵 \(B=A_{:,\mathcal{B}}\)。令非基变量为零，则基本解为 \(x_B=B^{-1}b\)。若 \(x_B\geq0\)，则该解为基本可行解。 修正单纯形法需要从一个基本可行解出发。为便于初始化，选取资源分配问题 \(Gz\leq b\)、\(z\geq0\) 作为实验问题，其中 \(G\geq0\)、\(b>0\)，且 \(G\) 的每列至少含一个正系数，从而保证可行域非空且有界。引入松弛变量 \(s\geq0\) 后，约束转化为 \(Gz+s=b\)，因此可以直接选取单位矩阵作为初始基矩阵，对应的初始基本可行解为 \(z=0\)、\(s=b\)。
+
+\subsection{主要更新公式：定价、步长与换基}
+
+每轮先求解基方程组的转置系统，得到基乘子 \(y\)，再计算待扫描非基列的约化成本 \(\bar c_j\)。
+
+\[
+B^\top y=c_B,\qquad \bar c_j=c_j-a_j^\top y.
+\]
+
+选择约化成本小于负容差的非基变量 \(x_j\) 作为入基变量，通过求解 \(Bd=a_j\) 得到方向向量 \(d\)。为保证换基过程中解的可行性，通过比值检验确定最大可行步长 \(\alpha\)，并选出离基变量。 \[
+\alpha=\min_{i:d_i>0}\frac{(x_B)_i}{d_i}.
+\]
+
+确定步长 \(\alpha\) 后，原基变量更新为 \(x_B-\alpha d\)，入基变量 \(x_j\) 的值更新为 \(\alpha\)。将达到最小比值的基变量移出基，并用入基变量替换，完成一次换基。为减少浮点运算带来的累积误差，在每次换基后重新求解基方程。
+
+若入基变量的约化成本为负，且方向向量 \(d\) 不含正分量，则目标函数可以在保持可行性的前提下无限下降，问题无界。若所有非基变量的约化成本均不小于负容差，则当前解满足对偶可行性容差，可进一步进行最优性检查。
+
+\subsection{完整定价与部分定价}\label{ux5b8cux6574ux5b9aux4ef7ux4e0eux90e8ux5206ux5b9aux4ef7}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{完整定价}：每轮计算所有非基变量的约化成本，若存在小于负容差的约化成本，则选择约化成本最小的变量入基。
+\item
+  \textbf{部分定价}：每个工作进程将分配到的列划分为 \(K=4\) 个连续子块，并通过循环指针依次扫描。每次扫描时，各工作进程仅检查当前子块中的非基变量，由协调进程汇总候选并选择约化成本最小的变量。若未找到满足入基条件的变量，则保持当前基不变，继续扫描下一组子块，直至找到入基变量或完成全部 \(K\) 轮扫描。
+\end{itemize}
+
+原始变量与松弛变量的列固定归属各工作进程，离基后仍可再次参与定价。换基会改变约化成本，所以只有在同一基下扫描全部非基列，才能判断对偶可行性。
+
+候选约化成本相同时取全局列编号最小者；最小比值近似相等时取编号最小的基变量离基。
+
+部分定价缩小了单次搜索范围，也可能改变入基选择和换基路径。一次换基的目标变化为 \(\alpha\bar c_j\)，同时取决于约化成本和可行步长，因此完整定价找到最负约化成本，并不保证单步下降最多或总换基次数最少。
+
+\subsection{算法流程}\label{ux5e76ux884cux5b9aux4ef7ux4e0eux7b97ux6cd5ux6d41ux7a0b}
+算法采用 \(P\) 个工作进程和一个协调进程。将全部列编号划分为 \(P\) 个互不相交的分片 \(\{\mathcal C_p\}_{p=1}^P\)。 每个工作进程 \(p\) 保存对应的 \(A_{:,\mathcal C_p}\)、\(c_{\mathcal C_p}\) 和全局列编号。 采用部分定价时，将本地分片进一步划分为 \(K\) 个固定子块 \(\mathcal C_{p,0},\ldots,\mathcal C_{p,K-1}\)，并维护循环指针 \(\ell_p\)。 协调进程保存完整的稀疏矩阵 \(A\)、\(b\)、\(c\)、当前基及其 LU 因子。
+
+主算法调用的 \(\operatorname{Scan}\)、\(\operatorname{BasisSolve}\) 和 \(\operatorname{Check}\) 分别负责并行定价、基方程求解和精度检查。\(q\) 表示本次扫描得到的最小约化成本。
+
+\par\noindent\begin{minipage}{\linewidth}
+\subsubsection{算法：采用并行定价的修正单纯形法}\label{ux7b97ux6cd5ux91c7ux7528ux5e76ux884cux5b9aux4ef7ux7684ux4feeux6b63ux5355ux7eafux5f62ux6cd5}
+
+\textbf{输入：} \(A\)、\(b\)、\(c\)，非奇异且原始可行的初始基 \(\mathcal B^0\)，列分片 \(\{\mathcal C_p\}_{p=1}^P\)，模式 \(\mu\)，子块数 \(K\)，容差 \(\varepsilon\)，检查间隔 \(J\)，最大换基次数 \(N_{\max}\) 和求解时间预算 \(T\)。实验中 \(K=4\)、\(J=10\)。
+
+\textbf{输出：} 协调进程上的最新解 \(x\) 及状态（达标/预算耗尽/无界/数值失败）。
+
+\(J\mid k\) 表示 \(k\) 是 \(J\) 的整数倍。
+
+定价容差为
+
+\[
+\varepsilon_d=\varepsilon\max(1,\|c\|_\infty).
+\]
+
+两种定价方法共用以下流程，仅改变模式 \(\mu\) 和每轮允许的扫描次数 \(R\)：完整定价取 \(\mu=\mathrm{full}\)、\(R=1\)；部分定价取 \(\mu=\mathrm{partial}\)、\(R=K\)。
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\begin{adjustbox}{max width=\linewidth}$\displaystyle \begin{aligned}
+1.\quad & \text{分发列数据；各工作进程令 }\ell_p\leftarrow0.\\
+2.\quad & \text{协调进程令 }\mathcal B\leftarrow\mathcal B^0,\ k\leftarrow0\text{，启动求解计时。}\\
+3.\quad & (x_B,y)\leftarrow\operatorname{BasisSolve}(\mathcal B).\\
+4.\quad & (j,q)\leftarrow\operatorname{Scan}(\mathrm{full},y,\mathcal B)\text{；检查并记录初始解。}\\
+5.\quad & \text{若初始解已达标，统一结束并返回。}\\
+6.\quad & \text{当 }k<N_{\max}\text{ 且已用时间小于 }T\text{ 时，执行：}\\
+7.\quad & \quad q_{\min}\leftarrow+\infty,\quad\mathrm{found}\leftarrow\mathrm{false}.\\
+8.\quad & \quad \text{对 }h=1,\ldots,R\text{，执行：}\\
+9.\quad & \qquad (j,q)\leftarrow\operatorname{Scan}(\mu,y,\mathcal B),\quad
+q_{\min}\leftarrow\min(q_{\min},q).\\
+10.\quad & \qquad \text{若 }q<-\varepsilon_d\text{，令 }\mathrm{found}\leftarrow\mathrm{true}\text{，退出扫描循环。}\\
+11.\quad & \quad \text{结束扫描循环。}\\
+12.\quad & \quad \text{若未找到候选，检查 }(x_B,y,q_{\min})\text{，记录后退出。}\\
+13.\quad & \quad \text{协调进程解 }Bd=a_j\text{；令 }\mathcal I\leftarrow\{i:d_i>10^{-12}\}.\\
+14.\quad & \quad \text{若 }\mathcal I=\varnothing\text{，报告无界并退出。}\\
+15.\quad & \quad \alpha\leftarrow\min_{i\in\mathcal I}\frac{\max((x_B)_i,0)}{d_i}\text{，取达到最小比值的离基位置 }r.\\
+16.\quad & \quad \mathcal B_r\leftarrow j,\quad k\leftarrow k+1,\quad
+(x_B,y)\leftarrow\operatorname{BasisSolve}(\mathcal B).\\
+17.\quad & \quad \text{若 }J\mid k\text{，完整扫描当前基下的非基列并执行 }\operatorname{Check}.\\
+18.\quad & \quad \text{若本轮检查达标，退出外层循环。}\\
+19.\quad & \text{结束循环；若最终基未记录，完整扫描并检查该解。}\\
+20.\quad & \text{协调进程发送停止信号，返回最新解及状态。}
+\end{aligned}$\end{adjustbox}
+\end{minipage}\par
+\end{minipage}\par
+
+
+
+主算法第 9、10 行搜索可改善目标的入基列；第 13 行利用当前基的 LU 因子求解方向。第 15 行的比值检验确定最大可行步长及离基变量，第 16 行更换基并重新分解。第 17 行用完整扫描检查解的精度，避免将部分子块内没有改善列误判为最优。
+
+第 12 行在扫描完当前基下的所有非基列且未找到入基变量时执行。若精度检查未通过，则返回数值失败。比值检验中，将浮点舍入误差导致的微小负值视为零。
+
+每次换基后，各工作进程保留原有的循环指针，重新统计已扫描的子块。方向求解、比值检验和换基均由协调进程完成，每次换基后重新对基矩阵进行 LU 分解。
+
+\subsection{子程序说明}\label{ux5b50ux7a0bux5e8fux8bf4ux660e}
+
+\par\noindent\begin{minipage}{\linewidth}
+\subsubsection{子程序 Scan：并行扫描与候选变量汇总}\label{ux5b50ux7a0bux5e8fux5e76ux884cux626bux63cfux4e0eux5019ux9009ux53d8ux91cfux6c47ux603b}
+
+若多个候选的约化成本相等，则选择全局列编号最小者；若所有搜索范围均为空，则返回默认空候选。
+
+\textbf{输入：} 模式 \(\mu\in\{\mathrm{full},\mathrm{partial}\}\)，基乘子 \(y\)，当前基编号 \(\mathcal B\)。
+
+\textbf{输出：} 已搜索范围内的候选全局编号 \(j\) 与最小约化成本 \(q\)；范围为空时返回 \((\bot,+\infty)\)。
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\begin{adjustbox}{max width=\linewidth}$\displaystyle \begin{aligned}
+1.\quad & \text{协调进程向全部工作进程发送 }(\mu,y,\mathcal B).\\
+2.\quad & \text{对每个工作进程 }p=1,\ldots,P\text{，并行执行：}\\
+3.\quad & \quad \text{若 }\mu=\mathrm{full}\text{，令 }\mathcal S_p\leftarrow\mathcal C_p\setminus\mathcal B.\\
+4.\quad & \quad \text{否则令 }\mathcal S_p\leftarrow\mathcal C_{p,\ell_p}\setminus\mathcal B,\quad
+\ell_p\leftarrow(\ell_p+1)\bmod K.\\
+5.\quad & \quad \text{对 }i\in\mathcal S_p\text{，计算 }\bar c_i\leftarrow c_i-a_i^\top y.\\
+6.\quad & \quad \text{若 }\mathcal S_p\ne\varnothing\text{，取 }j_p\in\arg\min_{i\in\mathcal S_p}\bar c_i,\quad q_p\leftarrow\bar c_{j_p}.\\
+7.\quad & \quad \text{否则令 }(j_p,q_p)\leftarrow(\bot,+\infty).\\
+8.\quad & \quad \text{向协调进程发送 }(j_p,q_p)\text{ 和扫描列数、非零数。}\\
+9.\quad & \text{结束并行执行；协调进程等待全部回复。}\\
+10.\quad & \text{从非空候选中取最小约化成本，返回 }(j,q).
+\end{aligned}$\end{adjustbox}
+\end{minipage}\par
+\end{minipage}\par
+
+
+
+扫描子程序第 3、4 行确定完整或部分搜索范围，第 5、6 行计算本地约化成本并选出候选，第 9、10 行等待所有工作进程并选出全局候选。
+
+\par\noindent\begin{minipage}{\linewidth}
+\subsubsection{子程序 BasisSolve：分解当前基并求解基本变量}\label{ux5b50ux7a0bux5e8fux5206ux89e3ux5f53ux524dux57faux5e76ux6c42ux89e3ux57faux672cux53d8ux91cf}
+
+\textbf{输入：} \(A,b,c\) 与当前基索引 \(\mathcal B\)。
+
+\textbf{输出：} 基本变量 \(x_B\)、基乘子 \(y\)；协调进程保存基矩阵的 LU 因子。
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\begin{adjustbox}{max width=\linewidth}$\displaystyle \begin{aligned}
+1.\quad & B\leftarrow A_{:,\mathcal B}\text{，对 }B\text{ 进行 LU 分解并保存因子。}\\
+2.\quad & \text{用 LU 因子解 }Bx_B=b\text{ 和 }B^\top y=c_B.\\
+3.\quad & \text{若 }x_B,y\text{ 含非有限值，或 }\min_i(x_B)_i<-10^{-9}\max(1,\|b\|_\infty),\\
+         & \quad\text{报告数值失败或原始不可行。}\\
+4.\quad & \text{累计分解求解次数及基相关耗时，返回 }(x_B,y).
+\end{aligned}$\end{adjustbox}
+\end{minipage}\par
+\end{minipage}\par
+
+
+
+\par\noindent\begin{minipage}{\linewidth}
+\subsubsection{子程序 Check：检查基本解的精度}\label{ux5b50ux7a0bux5e8fux68c0ux67e5ux57faux672cux89e3ux7684ux7cbeux5ea6}
+
+指标 \(r_p,r_d,r_g\) 的定义见下节。
+
+\textbf{输入：} 当前基本变量 \(x_B\)、乘子 \(y\)、基索引 \(\mathcal B\)、当前基下全部非基列的最小约化成本 \(q\)，容差 \(\varepsilon\)。
+
+\textbf{输出：} 是否达标，以及当前检查点的质量和累计开销记录。
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\begin{adjustbox}{max width=\linewidth}$\displaystyle \begin{aligned}
+1.\quad & x\leftarrow0,\quad x_{\mathcal B}\leftarrow x_B.\\
+2.\quad & \text{计算 }c^\top x,\ b^\top y\text{，以及等式与非负约束残差，得到 }r_p.\\
+3.\quad & r_d\leftarrow\max(0,-q)/\max(1,\|c\|_\infty)\text{，计算 }r_g.\\
+4.\quad & \text{记录 }r_p,r_d,r_g\text{、累计开销及检查完成时的求解耗时。}\\
+5.\quad & \text{返回 }\max(r_p,r_d,r_g)\le\varepsilon.
+\end{aligned}$\end{adjustbox}
+\end{minipage}\par
+\end{minipage}\par
+
+
+
+精度检查时，\(q\) 表示当前基下所有非基变量的最小约化成本，可通过一次完整扫描或连续 \(K\) 轮部分扫描得到。额外的完整扫描不改变循环指针的位置。
+
+\subsection{停止条件与计算量统计}\label{ux505cux6b62ux6761ux4ef6ux4e0eux6027ux80fdux6307ux6807}
+
+记录以下指标，并要求 \(r_p\)、\(r_d\)、\(r_g\) 的最大值不超过统一的阈值（设为 \(10^{-7}\)）：
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\begin{adjustbox}{max width=\linewidth}$\displaystyle \begin{aligned}
+r_{\mathrm{eq}}&=\frac{\|Ax-b\|_\infty}{\max(1,\|b\|_\infty)},\\
+r_{\mathrm{nn}}&=\frac{\max(0,-\min_j x_j)}{\max(1,\|x\|_\infty)},\\
+r_p&=\max(r_{\mathrm{eq}},r_{\mathrm{nn}}),\\
+r_d&=\frac{\max(0,-\min_j\bar c_j)}{\max(1,\|c\|_\infty)},\\
+r_g&=\frac{|c^\top x-b^\top y|}{\max(1,|c^\top x|,|b^\top y|)}.
+\end{aligned}$\end{adjustbox}
+\end{minipage}\par
+
+
+其中，\(r_{\mathrm{eq}}\) 衡量等式约束的违反程度，\(r_{\mathrm{nn}}\) 衡量非负约束的违反程度。
+
+即使当前基本解不是最优解，其与对应的基乘子也可能满足 \(c^\top x=b^\top y\)。所以不能只根据对偶间隙判断最优性，还需检验对偶可行性。对偶残差通过完整定价获得，其中基变量的约化成本在精确算术下为零。实验还将最终目标值与 SciPy HiGHS dual simplex 的独立参考解对照；参考解不参与初始化、定价或停止判断。
+
+实验分别统计算法定价和精度检查定价的扫描列数、非零元素数及通信轮数，所有开销均计入求解时间。此外，还记录换基次数、退化换基次数、基求解耗时和定价耗时。
+
+\subsection{大规模优化中的分布式计算原理与收敛性质}\label{ux5927ux89c4ux6a21ux95eeux9898ux4e2dux7684ux5e76ux884cux8ba1ux7b97ux4e0eux6536ux655bux6027ux8d28}
+给定基乘子 \(y\) 后，各非基变量的约化成本可以独立计算，因此可将矩阵 \(A\) 按列划分，由各工作进程并行定价。协调进程汇总各工作进程返回的候选变量，确定入基变量，并完成方向求解、比值检验和换基。
+
+当约束数 \(m\) 固定时，随着变量数的增加，定价所需的计算量增大，而每轮传输的基乘子维数保持不变，因此并行定价更适用于变量数较多的问题。另一方面，基矩阵由协调进程集中处理，稠密存储需要 \(O(m^2)\) 的空间，每次 LU 分解需要 \(O(m^3)\) 的计算量。因此，当约束数较多时，基矩阵分解可能成为限制并行加速的主要因素。
+
+在非退化情形下，选择约化成本为负的变量入基，每次换基都会使目标函数值严格下降。由于可选的基数量有限，算法可在有限步内达到最优解或判定问题无界。发生退化时，步长可能为零，当前的入基和离基变量选择规则不能保证避免循环，因此实验设置了换基次数和求解时间上限。
+
+\section{性能评估}\label{ux6027ux80fdux8bc4ux4f30}
+
+12 月 1 日时，本项目已完成全部实验及结果分析。由于后续项目要求更改，将原有实验代码（\nolinkurl{run_experiments.py} 和 \nolinkurl{tests/test_algorithms.py}）按实验类型整理为以下独立脚本，并补充了代码注释。本报告中的实验数据均由原始代码运行得到，整理后的脚本仅用于展示各类实验的实现过程。收敛性比较与并行扩展性分析使用同一批性能实验记录。
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+功能测试 & \nolinkurl{experiments/standalone/2d/FunctionalTest.py}\\
+ & \nolinkurl{output/excel/2d/FunctionalTest.xlsx}\\[2pt]
+收敛性与定价方法比较 & \nolinkurl{experiments/standalone/2d/ConvergenceComparisonTest.py}\\
+ & \nolinkurl{output/excel/2d/ConvergenceComparisonTest.xlsx}\\[2pt]
+并行扩展性 & \nolinkurl{experiments/standalone/2d/ParallelScalingTest.py}\\
+ & \nolinkurl{output/excel/2d/ParallelScalingTest.xlsx}
+\end{tabular}
+\end{center}
+
+\subsection{数据集构造方式和实验参数设置}\label{ux5b9eux9a8cux6570ux636eux4e0eux53c2ux6570ux8bbeux7f6e}
+
+实验采用固定随机种子 7。对于每个原始变量，从 \(m\) 种资源中随机选取 5 种不同的资源，其消耗系数独立服从均匀分布 \(U(0.2,1.2)\)。各原始变量的单位收益服从均匀分布 \(U(0.5,1.5)\)，以最小化总收益的相反数为优化目标。资源容量设置为
+
+\[
+b=G(0.1\mathbf{1})+u,\qquad u_i\sim U(0.5,1.5).
+\]
+
+由于 \(u_i>0\)，\(z=0.1\mathbf{1}\) 严格满足资源约束。两种方法均以松弛变量为初始基，此时 \(z=0\)、\(s=b\)。
+
+小规模与中等规模分别取 \((m,n)=(50,1000)\)、\((100,5000)\)，其中 \(n\) 为原始变量数，标准形式矩阵的列数为 \(N=n+m\)。
+
+分别对完整定价和部分定价（\(K=4\)）设置工作进程数 \(P=1,2,4\)，每种配置重复运行 3 次，共 36 次实验。各轮实验的配置顺序由随机种子 19 确定，各次实验串行执行。
+
+实验平台为 Ryzen 5 5500U、16 GB 内存，软件为 Python 3.10.19、NumPy 1.26.4、SciPy 1.15.3。实验采用单机多进程方式，各进程的 BLAS 线程数均设为 1。
+
+每 10 次换基及求解结束时检查解的精度，要求原始可行性残差、对偶可行性残差及归一化对偶间隙均不超过 \(10^{-7}\)。每次运行最多 20 秒或 6000 次换基。达标时间从求解开始计至首次检查达标，包含定价、基求解、通信、精度检查和内存采样；数据生成、参考解计算、分片准备、进程启动及最终独立验证不计入达标时间。
+
+每种配置的运行时间取 3 次实验的中位数，同时记录最小值和最大值。总耗时为求解时间、数据分片时间与进程启动时间之和，按每次运行分别计算后取中位数。
+
+\subsection{实验目的}\label{ux5b9eux9a8cux7c7bux578bux4e0eux76eeux7684}
+
+\textbf{功能测试。} 使用随机种子 3 和 9 分别生成 \((m,n)=(12,70)\) 的资源分配实例，以 HiGHS 的求解结果为参考，检验两种定价方法的正确性。用小规模实例测试空子块的处理、后续子块的搜索、换基后的重新扫描及换基次数上限为零时的停止状态。两种方法所得的目标值与参考值之差均在容差范围内，各项可行性、精度和边界测试均通过。
+
+\textbf{收敛性与定价方法比较。} 比较两种定价方法达到相同精度所需的累计扫描列数、换基次数及求解时间，分析减少扫描量对求解效率的影响。
+
+\textbf{并行扩展性测试。} 固定问题规模，分别设置工作进程数 \(P=1,2,4\)，比较不同进程数下的达标时间和加速比，分析定价、基求解及进程启动等环节的耗时对并行加速效果的影响。
+
+
+\subsection{两种定价方法的扫描量与求解时间}\label{ux4e24ux79cdux5b9aux4ef7ux65b9ux6cd5ux7684ux626bux63cfux91cfux4e0eux6c42ux89e3ux65f6ux95f4}
+
+本节表格列出 \(P=2\) 时的结果，图中展示 \(P=1,2,4\) 时的结果。总扫描列数包括算法定价和额外的精度检查扫描的列数。
+
+\par\noindent\begin{minipage}{\linewidth}\centering\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1364}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1364}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+规模
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+方法
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+换基次数
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+总扫描列数（百万）
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+通信轮数
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+数值通信量（MiB）
+\end{minipage} \\
+\midrule\noalign{}
+
+
+
+小规模 & 完整定价 & 352 & 0.389 & 389 & 0.62 \\
+小规模 & 部分定价 & 338 & 0.120 & 377 & 0.60 \\
+中等规模 & 完整定价 & 1829 & 10.065 & 2013 & 6.30 \\
+中等规模 & 部分定价 & 2014 & 3.536 & 2222 & 6.95 \\
+\bottomrule\end{tabular}\end{adjustbox}
+\end{minipage}\par
+
+
+一次并行扫描及候选汇总计为一轮通信，精度检查所需的扫描也计入通信轮数。通信量仅统计双向传输的数值数据和计时信息，不包括初始数据分片、序列化及协议开销。\(1\,\mathrm{MiB}=2^{20}\) 字节。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图1：小规模 LP 在不同工作进程数下的收敛与扫描量}]{figures/2d-small-worker-convergence.pdf}}
+
+图 1 展示小规模 LP 的收敛曲线。上、下两行分别为完整定价、部分定价，左、右两列的横轴分别为时间（秒）、累计总扫描列数（百万列），纵轴为相对 HiGHS 参考目标值的误差。蓝、橙、紫分别对应 \(P=1,2,4\)；每条曲线取自该配置达标时间居中的一次运行。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图2：中等规模 LP 在不同工作进程数下的收敛与扫描量}]{figures/2d-medium-worker-convergence.pdf}}
+
+图 2 展示中等规模 LP 的结果，设置同图 1。
+
+图 1、2 中，完整定价的计算量曲线基本重合；部分定价随进程数改变子块组成，换基路径和扫描量也相应变化。
+
+下表将每次运行的累计扫描量、通信轮数及阶段耗时分别除以换基次数，再取中位数，得到平均每次换基的开销。总量包含初始化及精度检查。表中基相关耗时包括基矩阵提取、方向求解、比值检验、基更新、LU 分解及线性方程组求解。
+
+\par\noindent\begin{minipage}{\linewidth}\centering\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1333}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1333}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1333}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1333}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1333}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+规模
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+定价方法
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+平均算法定价扫描列数
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+平均总扫描列数
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+平均通信轮数
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+平均定价耗时（ms）
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+平均基相关耗时（ms）
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+平均求解耗时（ms）
+\end{minipage} \\
+\midrule\noalign{}
+
+
+
+小规模 & 完整定价 & 1002.8 & 1105.1 & 1.105 & 1.176 & 0.617 & 1.970 \\
+小规模 & 部分定价 & 254.1 & 354.7 & 1.115 & 1.111 & 0.594 & 1.879 \\
+中等规模 & 完整定价 & 5002.7 & 5503.0 & 1.101 & 1.304 & 0.724 & 2.229 \\
+中等规模 & 部分定价 & 1254.1 & 1755.6 & 1.103 & 1.239 & 0.701 & 2.133 \\
+\bottomrule\end{tabular}\end{adjustbox}
+\end{minipage}\par
+
+部分定价平均每次换基的扫描列数约为完整定价的四分之一，而平均通信轮数基本不变。以中等规模问题为例，不计精度检查时，平均每次换基的扫描列数减少了约 74.9\%，但定价耗时仅减少了约 5.0\%。这是因为定价阶段除了计算约化成本外，还涉及请求发送、候选变量汇总及统计等操作。
+
+此外，两种定价方法均需在每次换基时利用当前基矩阵的 LU 分解结果求解入基方向，并对新基矩阵进行 LU 分解，求解基本变量和基乘子。计入初始化，完成 \(k\) 次换基共需 \(k+1\) 次 LU 分解和 \(3k+2\) 次线性方程组求解。因此，减少扫描列数并不能直接降低每次换基的基求解成本。
+
+设换基次数为 \(k\)，平均每次换基耗时为 \(\bar t\)，则总求解时间为
+\[
+T=k\bar t.
+\]
+
+当 \(P=2\) 时，对于小规模问题，采用部分定价后，换基次数和平均每次换基耗时均有所减少，达标时间由 0.693 秒降至 0.635 秒。对于中等规模问题，虽然平均每次换基耗时减少了约 4.3\%，但换基次数由 1829 增至 2014，导致达标时间由 4.077 秒增至 4.297 秒（图 3、4）。
+
+此外，由于精度检查需要扫描全部非基列，部分定价在扫描量上的优势也有所减小。对于中等规模问题，不计精度检查时，累计扫描列数减少了约 72.4\%，计入精度检查后则减少了约 64.9\%。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图3：两种规模下完整定价与部分定价的扫描列数和换基次数}]{figures/2d-pricing-pivot-tradeoff.pdf}}
+
+图 3：算法扫描量（百万列，不含精度检查）与换基次数。左图和右图分别对应小规模和中等规模问题；颜色同图 1，空心菱形和实心圆分别表示完整定价和部分定价，重合点以同心菱形表示。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图4：部分定价相对于完整定价的扫描列数、换基次数、通信轮数和求解时间变化}]{figures/2d-method-relative-changes.pdf}}
+
+图 4：部分定价相对于相同进程数下完整定价的指标变化率。左图和右图分别对应小规模和中等规模问题，每组依次为 \(P=1,2,4\)；扫描列数仅统计算法定价。
+
+\subsection{增加工作进程后的加速效果}\label{ux589eux52a0ux5de5ux4f5cux8fdbux7a0bux540eux7684ux52a0ux901fux6548ux679c}
+
+对于同一问题和方法，以 \(S_P=\operatorname{median}(T_1)/\operatorname{median}(T_P)\) 计算加速比。方括号为 3 次运行的最小---最大值。
+
+\par\noindent\begin{minipage}{\linewidth}\centering\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}llrlr@{}}
+\toprule\noalign{}
+规模 & 方法 & 工作进程数 & 达标时间（秒） & 加速比 \\
+\midrule\noalign{}
+
+
+
+小规模 & 完整定价 & 1 & 0.651 {[}0.646, 0.651{]} & 1.00 \\
+小规模 & 完整定价 & 2 & 0.693 {[}0.647, 0.714{]} & 0.94 \\
+小规模 & 完整定价 & 4 & 0.767 {[}0.750, 0.776{]} & 0.85 \\
+小规模 & 部分定价 & 1 & 0.805 {[}0.789, 0.838{]} & 1.00 \\
+小规模 & 部分定价 & 2 & 0.635 {[}0.620, 0.649{]} & 1.27 \\
+小规模 & 部分定价 & 4 & 0.847 {[}0.828, 0.847{]} & 0.95 \\
+中等规模 & 完整定价 & 1 & 4.104 {[}3.963, 4.172{]} & 1.00 \\
+中等规模 & 完整定价 & 2 & 4.077 {[}3.841, 4.283{]} & 1.01 \\
+中等规模 & 完整定价 & 4 & 4.211 {[}4.174, 4.280{]} & 0.97 \\
+中等规模 & 部分定价 & 1 & 2.996 {[}2.813, 3.058{]} & 1.00 \\
+中等规模 & 部分定价 & 2 & 4.297 {[}4.000, 4.322{]} & 0.70 \\
+中等规模 & 部分定价 & 4 & 4.265 {[}4.221, 4.291{]} & 0.70 \\
+\bottomrule\end{tabular}\end{adjustbox}
+\end{minipage}\par
+
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图5：小规模 LP 的重复计时与加速比}]{figures/2d-small-scaling.pdf}}
+
+图 5：小规模 LP 的达标时间（秒）与加速比，横轴为工作进程数，误差条为最小---最大范围。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图6：中等规模 LP 的重复计时与加速比}]{figures/2d-medium-scaling.pdf}}
+
+图 6 展示中等规模 LP 的结果，设置同图5。
+
+图 5、6 的加速比可进一步分解为换基次数与平均每次换基耗时的变化：
+
+\[
+S_P=\frac{T_1}{T_P}=\frac{k_1}{k_P}\frac{\bar t_1}{\bar t_P}.
+\]
+
+下表列出中等规模的换基次数、平均每次换基耗时及并行效率 \(E_P=S_P/P\)。采用部分定价时，工作进程数的变化可能改变子块的划分，进而影响入基变量的选择和换基路径。
+
+\par\noindent\begin{minipage}{\linewidth}\centering\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1579}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+定价方法
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+工作进程数
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+换基次数
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+平均每次换基求解耗时（ms）
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+并行效率
+\end{minipage} \\
+\midrule\noalign{}
+
+
+
+完整定价 & 1 & 1829 & 2.244 & 100.0\% \\
+完整定价 & 2 & 1829 & 2.229 & 50.3\% \\
+完整定价 & 4 & 1829 & 2.302 & 24.4\% \\
+部分定价 & 1 & 1538 & 1.948 & 100.0\% \\
+部分定价 & 2 & 2014 & 2.133 & 34.9\% \\
+部分定价 & 4 & 1851 & 2.304 & 17.6\% \\
+\bottomrule\end{tabular}\end{adjustbox}
+\end{minipage}\par
+
+
+对于完整定价，换基次数不随工作进程数的变化而改变，平均每次换基耗时也基本不变，因此中等规模问题的加速比接近 1。在单个工作进程下，基相关计算约占求解时间的 34.6\%，这部分计算仍由协调进程完成。当工作进程数由 1 增至 2 和 4 时，包含本地计算与通信在内的定价累计耗时由 2.222 秒增至 2.253 秒和 2.363 秒，定价阶段也未获得加速。
+
+对于部分定价，在中等规模问题中，与单个工作进程相比，使用两个或四个工作进程时，换基次数和平均每次换基耗时均有所增加，加速比均约为 0.70。当工作进程数从 2 增至 4 时，换基次数由 2014 降至 1851，但平均每次换基耗时由 2.133 毫秒增至 2.304 毫秒，两者的影响基本抵消。在小规模问题中，使用两个工作进程时获得了 1.27 的加速比，主要是因为换基次数由 461 降至 338，而平均每次换基耗时反而有所增加。
+
+考虑数据分片和进程启动的开销后，总耗时进一步增加（图 7）。在中等规模问题中，采用完整定价时，工作进程数从 1 增至 4，分片准备与进程启动时间由 1.544 秒增至 6.046 秒，总耗时由 5.681 秒增至 10.257 秒。采用部分定价时，两个和四个工作进程下的整体加速比分别约为 0.62 和 0.44。
+
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={图7：LP 求解时间与总耗时对比}]{figures/2d-solve-total-dumbbell.pdf}}
+
+图 7：求解与总耗时（秒）。左图和右图分别对应小规模和中等规模问题；蓝色圆点表示求解时间，紫色菱形表示包含分片准备与启动的总耗时。
+
+\subsection{实验结果和结论}\label{ux5b9eux9a8cux7ed3ux8bbaux4e0eux7ed3ux679cux9a8cux8bc1}
+
+部分定价虽然减少了约化成本的计算次数，但换基次数的增加可能抵消了其带来的时间收益。以中等规模问题为例，与完整定价相比，部分定价在 \(P=1\) 时的达标时间缩短了约 27\%，在 \(P=2\) 时却增加了约 5.4\%。此外，增加工作进程数未能有效缩短定价时间，且基求解仍由协调进程集中完成，因此整体并行加速效果有限。
+
+全部实验均达到规定精度，通过独立验证。归一化原始可行性残差的最大值约为 \(1.24\times10^{-15}\)，对偶可行性残差均为零。与 HiGHS 的参考解相比，目标值的最大相对误差约为 \(7.76\times10^{-16}\)。
+
+本实验仅在单机多进程环境下进行，每种规模使用一个固定的测试实例。
+\end{document}
